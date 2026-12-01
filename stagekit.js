@@ -1065,6 +1065,46 @@
     block.appendChild(b);
   });
 
+  // --- links open in a new tab ---------------------------------------------------
+  // A deck often runs in a player or an iframe, and many sites refuse to be shown
+  // inside one; a link to another site therefore opens in its own tab. A target
+  // the deck sets itself stays.
+  $$(".slide a[href]", deck).forEach((a) => {
+    if (a.hasAttribute("target") || !/^https?:/i.test(a.getAttribute("href"))) return;
+    a.target = "_blank";
+    a.rel = (a.rel ? a.rel + " " : "") + "noopener";
+  });
+
+  // --- no word alone on the last line ----------------------------------------------
+  // (Nicolas, 30.11.2026) The last two words of every text block are joined by a
+  // no-break space, so a wrapped text never ends with a single word on its own
+  // line. Where the text fits on fewer lines nothing moves. Code, drawings and
+  // controls keep their text as written; two long words stay apart, so a narrow
+  // column does not overflow.
+  const NO_ORPHAN_SKIP = ".code, pre, code, kbd, svg, .figure, .notes, .mono, .number-value, " +
+                         "script, style, textarea, input, button, select, .location, .counter";
+  const BLOCKISH = /^(block|list-item|flex|grid|table-cell|flow-root|inline-block)$/;
+  const blockCache = new Map();
+  const isBlock = (el) => {
+    if (!blockCache.has(el)) blockCache.set(el, BLOCKISH.test(getComputedStyle(el).display));
+    return blockCache.get(el);
+  };
+  const blockOf = (n) => { let e = n.parentElement; while (e && !isBlock(e)) e = e.parentElement; return e; };
+  slides.forEach((s) => {
+    // the last text with words in each block (a .sub below a checklist item is
+    // a block of its own, so the item's text ends before it)
+    const last = new Map();
+    const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest(NO_ORPHAN_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    for (let n; (n = walker.nextNode());) if (/\S/.test(n.data)) last.set(blockOf(n), n);
+    last.forEach((node) => {
+      const m = node.data.match(/(\S+)[ \t\n]+(\S+)(\s*)$/);
+      if (!m || m[1].length + m[2].length > 24) return;
+      node.data = node.data.slice(0, m.index) + m[1] + " " + m[2] + m[3];
+    });
+  });
+
   // --- print view --------------------------------------------------------------
   if (params.has("print")) {
     // Jeder Frame wird eine Seite; eine Folie mit Aufbau wird je Schritt geklont.

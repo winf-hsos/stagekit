@@ -13,6 +13,16 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+- **Nie ein einzelnes Wort allein in der letzten Zeile** (Nicolas, 30.11.2026). stagekit.js verbindet die letzten zwei Wörter jedes Textblocks mit einem geschützten Leerzeichen; Code, Zeichnungen und zwei Wörter von zusammen mehr als 24 Zeichen bleiben, wie sie sind. **Bestehende Decks:** Wo bisher ein Wort allein in der letzten Zeile stand, wandert das vorletzte mit; sonst ändert sich nichts. Die Randprüfung des Exports meldet Text weiter mit gewöhnlichem Leerzeichen.
+
+- **Kästchen und Symbole mittig zum Text** (Nicolas, 30.11.2026). In `checklist` stehen Kästchen und Symbol jetzt in der Mitte ihres Punkts statt auf Höhe der ersten Zeile. **Bestehende Decks:** Bei Punkten mit `.sub` rückt das Kästchen ein Stück nach unten.
+
+- **`readings` verteilt seine Blöcke gleichmäßig** (Nicolas, 30.11.2026). Jeder Block ist so breit wie sein Text, der erste beginnt am linken, der letzte endet am rechten Rand. **Bestehende Decks** mit `readings` sehen danach anders verteilt aus; wer das lokal mit eigenem CSS gelöst hat, kann es entfernen.
+
+- **Links auf andere Seiten öffnen in einem neuen Tab.** stagekit.js setzt `target="_blank" rel="noopener"` an jedem Link auf eine andere Seite, der kein eigenes `target` hat, weil viele Seiten sich im Player oder Iframe nicht öffnen lassen (Vorschlag von Hands-on Computer Science).
+
+- **Gleiche Art, gleiches Symbol** als Regel in `docs/design-rules.md` (Nicolas, 30.11.2026).
+
 ## 0.16.0 (2026-12-01)
 
 - **Listen mit Symbolen und nebeneinander.** Ein Punkt in `checklist` kann statt des Kästchens ein Symbol tragen: `data-mark="pro"` (grünes Plus), `"con"` (rotes Minus), `"problem"` (roter Blitz), `"idea"` (blaue Glühbirne), `"caution"` (gelbes Warndreieck), `"stop"` (rotes Stoppschild), `"do"` (grüner Haken), `"dont"` (rotes Kreuz), `"question"` (gelbes Fragezeichen), `"info"` (blaues „i“) oder `"goal"` (Zielscheibe), am Punkt oder für alle Punkte an der Liste. Zwei oder mehr Listen auf einer Folie stehen nebeneinander, mit `data-title` als Überschrift in der Farbe ihres Symbols. `review.py` warnt, wenn Vor- und Nachteile oder `do` und `dont` in einer Liste gemischt sind, und bei einem unbekannten `data-mark`. Beispiele in `examples/layouts/`. Bestehende Checklisten ändern sich nicht.

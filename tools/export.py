@@ -408,7 +408,8 @@ def check_overflow(ch, url, numbers):
             print(f"  Frame {frame}: could not check text bounds")
             continue
         for item in result["findings"]:
-            text = json.dumps(item["text"], ensure_ascii=False)
+            # stagekit.js joins the last two words with a no-break space; report plain text
+            text = json.dumps(item["text"].replace(" ", " "), ensure_ascii=False)
             print(f"  Frame {frame}: {text} exceeds {item['target']} ({item['edge']})")
             count += 1
     if any(result and result["legacy"] for result in results):
