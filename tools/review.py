@@ -58,9 +58,9 @@ WORDS_PER_MINUTE = 120                         # speaking pace for the notes
 LAYOUT_NAMES = {"figure": "Zeichnung", "lines": "Zeilen", "columns": "Spalten", "code": "Code", "photo": "Foto",
                 "embed": "Demo", "statement": "Aussage", "poll": "Abfrage", "other": "sonstiges",
                 "number": "große Zahl", "quote": "Zitat", "timeline": "Zeitleiste", "fullbleed": "Vollbildfoto",
-                "compare": "Vorher/Nachher", "checklist": "Checkliste", "prediction": "Vorhersage",
-                "trace": "Ausführungsprotokoll", "readings": "Lesarten", "measurement": "Messung wählen"}
-SIGNATURE = {"number", "quote", "timeline", "fullbleed", "compare", "checklist", "prediction", "trace", "readings", "measurement"}   # signature layouts: an accent, never twice in a row
+                "compare": "Vorher/Nachher", "checklist": "Checkliste",
+                "trace": "Ausführungsprotokoll", "readings": "Lesarten"}
+SIGNATURE = {"number", "quote", "timeline", "fullbleed", "compare", "checklist", "trace", "readings"}   # signature layouts: an accent, never twice in a row
 
 
 def read_deck(deck):
@@ -118,6 +118,10 @@ def warnings(data, minutes):
             out.append(f"{tag}: Vorher/Nachher ohne Beschriftung beider Seiten (data-label)")
         if s["layout"] == "checklist" and s.get("checks", 0) > CHECKS_MAX:
             out.append(f"{tag}: {s['checks']} Punkte in der Checkliste, höchstens {CHECKS_MAX} passen lesbar auf eine Folie")
+        if s["layout"] == "checklist" and s.get("mixed"):
+            out.append(f"{tag}: Vor- und Nachteile in einer Liste; besser zwei Listen nebeneinander (je ein ul.checks mit data-mark und data-title)")
+        if s.get("unknownMarks"):
+            out.append(f"{tag}: unbekanntes data-mark {', '.join(s['unknownMarks'])}; bekannt sind pro, con, problem, idea, caution, stop")
     # the same layout again and again
     run = []
     for s in content + [None]:

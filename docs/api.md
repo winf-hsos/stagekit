@@ -124,14 +124,30 @@ Rahmen und Text reisen getrennt: Der Text gleitet von der Mitte des alten zur Mi
 
 `checklist` setzt vor jeden Punkt ein Kästchen. `data-checked` hakt ihn von Anfang an ab, `data-check="2"` im zweiten Aufbauschritt, ohne beides bleibt er offen; ein Punkt kann zusätzlich mit `data-step` erst später erscheinen. Ein Haken, der beim Weiterblättern dazukommt, wird gezeichnet; Druckansicht und Export zeigen je Schritt den Stand. Im Vortrag hakt ein Klick auf einen Punkt ihn ab oder nimmt den Haken weg, ohne dass die Folie weiterblättert; beim nächsten Erreichen der Folie gilt wieder der Stand aus dem Markup. Ab sechs Punkten setzt stagekit den Text klein, mehr als acht meldet `review.py`.
 
+Statt eines Kästchens kann ein Punkt ein Symbol tragen, das sagt, welche Art von Punkt er ist: `data-mark="pro"` (grünes Plus), `"con"` (rotes Minus), `"problem"` (roter Blitz), `"idea"` (blaue Glühbirne), `"caution"` (gelbes Warndreieck) oder `"stop"` (rotes Stoppschild). Steht `data-mark` an der Liste, gilt es für alle ihre Punkte, und ein Punkt kann es mit seinem eigenen Wert überschreiben. Ein Punkt mit Symbol lässt sich nicht anklicken; erscheinen soll er wie jedes Element mit `data-step`.
+
+Stehen zwei oder mehr `ul.checks` auf einer Folie, setzt stagekit sie nebeneinander, getrennt durch eine dünne Linie. `data-title` an einer Liste wird ihre Überschrift und nimmt die Farbe ihres Symbols an, und `data-step` an einer Liste lässt sie samt Überschrift im Aufbauschritt erscheinen. Sobald eine Liste mehr als fünf Punkte hat, setzt stagekit alle klein.
+
+```html
+<section class="slide checklist">
+  <h2>lossy compression: worth it?</h2>
+  <ul class="checks" data-mark="pro" data-title="for">
+    <li>a tenth of the file size</li>
+    <li>pages load faster</li>
+  </ul>
+  <ul class="checks" data-mark="con" data-title="against" data-step="1">
+    <li>the detail is gone for good</li>
+    <li data-mark="caution">every new save loses more</li>
+  </ul>
+</section>
+```
+
 Die Zahl zählt nur, wenn die Folie mit einem Schritt nach vorn erreicht wird; ein Sprung, ein frisches Laden, die Druckansicht und der Export zeigen den Endwert, ebenso bei reduzierter Bewegung. Trennzeichen und Einheit bleiben beim Zählen stehen (`1,250 kb`).
 
-**Vier Lehrbeispiele** stehen im letzten Teil von `examples/layouts/layouts.html`. Alle vier bauen auf einem `.content`-Block auf, und Texte wie Einheiten kommen aus dem Deck.
+**Zwei Lehrbeispiele** stehen im letzten Teil von `examples/layouts/layouts.html`. Beide bauen auf einem `.content`-Block auf, und Texte wie Einheiten kommen aus dem Deck.
 
-- `prediction`: Die Frage steht in `<div class="given">…</div>`, darunter je ein Block mit `data-step="1"` für die Vorhersage und `data-step="2"` für das Ergebnis. Eine kurze Beschriftung bekommt `class="cue"`, der Beleg `class="evidence"`.
 - `trace`: Den Quelltext in `<div class="code trace-code" data-language="python">` setzen, mit einem `<div>` je Zeile und einem leeren `<div></div>` für eine Leerzeile. Daneben steht `<div class="trace-states"><div data-line="0">Anfangszustand</div><div data-line="1">Zustand nach Zeile 1</div>…</div>`, wobei jeder weitere Zustand einen Frame erzeugt. `data-line` zählt die Zeilen ab eins einschließlich der Leerzeilen; die aktive Zeile trägt einen Rand und eine hinterlegte Fläche, und bei einer Schleife darf dieselbe Zeile mehrmals vorkommen. Die Galerie zeigt, wie eine Zeichnung auf den aktiven Zustand reagiert und eine Animation während einer Anweisung den Zeitverlauf darstellt.
 - `readings`: Der gemeinsame Wert steht in `.given`, darunter in `<div class="reading-list">` je Lesart ein Block mit `data-step="1"`, `data-step="2"` usw., dessen Konvention in `<span class="cue">…</span>` steht. Frühere Lesarten bleiben sichtbar.
-- `measurement`: Unter dem Symptom in `.given` steht `<ol class="measurements">` mit Optionen der Form `<li><button type="button">Messung</button><span>Befund</span></li>`. Ein Klick, oder Tab und Eingabetaste, öffnet genau diesen Befund, während die Pfeiltasten die Befunde in Listenreihenfolge durchlaufen. Der Ausgangsframe enthält nur Symptom und Optionen, im PDF folgt ein eigener Frame je Befund.
 
 **Syntaxhervorhebung.** Jeder normale Codeblock und auch `.code.figcode` kann `data-language="python"` oder `data-language="r"` tragen; stagekit färbt dann offline Schlüsselwörter, Zeichenketten, Kommentare, Zahlen und Funktionsaufrufe, in mehrzeiligem Text ebenso wie mit einem `<div>` je Zeile. Eigene Markierungen mit `.hl` bleiben erhalten, und der Kopierknopf übernimmt den Quelltext samt Einrückung. Bei `trace` ist das Kopiersymbol auch im PDF sichtbar, kopiert wird in der HTML-Fassung.
 

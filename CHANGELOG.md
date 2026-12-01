@@ -13,6 +13,10 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+- **Listen mit Symbolen und nebeneinander.** Ein Punkt in `checklist` kann statt des Kästchens ein Symbol tragen: `data-mark="pro"` (grünes Plus), `"con"` (rotes Minus), `"problem"` (roter Blitz), `"idea"` (blaue Glühbirne), `"caution"` (gelbes Warndreieck) oder `"stop"` (rotes Stoppschild), am Punkt oder für alle Punkte an der Liste. Zwei oder mehr Listen auf einer Folie stehen nebeneinander, mit `data-title` als Überschrift in der Farbe ihres Symbols. `review.py` warnt, wenn Vor- und Nachteile in einer Liste gemischt sind, und bei einem unbekannten `data-mark`. Beispiele in `examples/layouts/`. Bestehende Checklisten ändern sich nicht.
+
+- **`prediction` und `measurement` entfernt** (Nicolas, 01.12.2026). Die beiden Lehrbeispiel-Layouts aus 0.15.0 gibt es nicht mehr; `trace` und `readings` bleiben. Kein Deck im Hochschulordner hat sie benutzt. Ein Deck, das sie doch verwendet, zeigt die Folie danach ohne ihre Gestaltung und sollte auf eine gewöhnliche Inhaltsfolie umgestellt werden.
+
 ## 0.15.0 (2026-11-27)
 
 - **Sprachname am Codeblock.** Codeblöcke mit `data-language` zeigen den Sprachnamen auch außerhalb von `trace` und im Codefenster einer Abbildung; mit `data-hide-language` lässt er sich je Block ausblenden, während die Syntaxfarben bleiben.

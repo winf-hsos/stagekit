@@ -99,7 +99,7 @@
     <aside class="notes">Without a heading the view takes the whole slide. data-sweep lets the line run across the picture by itself when the slide is reached; R runs it again.</aside>
   </section>
 
-  <section class="slide part" data-part="one list to check" data-subtitle="class checklist: boxes ticked from the start, on a step, or left open"></section>
+  <section class="slide part" data-part="one list to check" data-subtitle="class checklist: boxes ticked or open, symbols, two lists side by side"></section>
 
   <section class="slide checklist">
     <h2>before you hand in your notebook</h2>
@@ -126,20 +126,34 @@
     <aside class="notes">From six items on the text drops to the small size. All ticked from the start: a list of rules rather than tasks.</aside>
   </section>
 
-
-  <section class="slide part" data-part="teaching examples" data-subtitle="four ways to work through a question together"></section>
-
-  <section class="slide prediction">
-    <h2>where do the chickens sleep?</h2>
-    <div class="content">
-      <div class="given">Complete the training sentence: “The chickens sleep in the ___.”</div>
-      <div data-step="1"><span class="cue">our prediction</span>barn</div>
-      <div data-step="2"><span class="cue">most frequent in this sample</span>hive
-        <div class="evidence">After “in the”, the five endings were hive, barn, field, yard and hive.</div>
-      </div>
-    </div>
-    <aside class="notes">Ask for a spoken prediction before advancing. The five endings are an invented corpus. A two-word counting model uses those counts even when an ending sounds odd.</aside>
+  <section class="slide checklist">
+    <h2>before the first model is trained</h2>
+    <ul class="checks">
+      <li data-mark="idea">start with a baseline that always predicts the mean</li>
+      <li data-mark="caution">nothing from the test set may reach the training</li>
+      <li data-mark="problem">the labels before 2019 were typed in by hand<span class="sub">check a sample of them first</span></li>
+      <li data-mark="stop">no personal data leaves the course server</li>
+    </ul>
+    <aside class="notes">Symbols instead of boxes: an idea, a caution, a known problem and a hard stop. Each item names its kind with data-mark; the symbol takes the colour of its meaning.</aside>
   </section>
+
+  <section class="slide checklist">
+    <h2>lossy compression: worth it?</h2>
+    <ul class="checks" data-mark="pro" data-title="for">
+      <li>a tenth of the file size</li>
+      <li>pages load faster</li>
+      <li>a whole holiday fits on one card</li>
+    </ul>
+    <ul class="checks" data-mark="con" data-title="against" data-step="1">
+      <li>the detail is gone for good</li>
+      <li>every new save loses more</li>
+      <li>blocks around sharp edges</li>
+    </ul>
+    <aside class="notes">Pros and cons as two lists side by side rather than mixed in one. data-mark on the list sets the symbol for all its items, data-title the heading above it; the second list appears on step 1, its heading with it.</aside>
+  </section>
+
+
+  <section class="slide part" data-part="teaching examples" data-subtitle="two ways to work through a question together"></section>
 
   <section class="slide trace">
     <h2>when does the lamp turn blue?</h2>
@@ -192,19 +206,6 @@
       </div>
     </div>
     <aside class="notes">Keep the byte on screen. Ask which convention a reader needs to know before interpreting it. On this grayscale scale, zero is black.</aside>
-  </section>
-
-  <section class="slide measurement">
-    <h2>which measurement would you take?</h2>
-    <div class="content">
-      <div class="given">A light receiver reads the first symbols correctly. Errors appear after a few seconds.</div>
-      <ol class="measurements">
-        <li><button type="button">sensor levels</button><span>Bright and dark levels still form two distinct bands.</span></li>
-        <li><button type="button">decoded characters</button><span>Errors begin after the fiftieth character.</span></li>
-        <li><button type="button">sample times</button><span>Each reading falls a little later within its symbol.</span></li>
-      </ol>
-    </div>
-    <aside class="notes">Ask the room to spend one measurement. Click its name to open only its prepared result. Which explanations can the class now rule out? The observations describe an invented receiver with clock drift.</aside>
   </section>
 
 </div>

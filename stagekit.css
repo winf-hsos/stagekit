@@ -201,15 +201,15 @@ body.print .slide .code.figcode { display: none; }
 .slide.compare:not(:has(h2)) .footnote { color: var(--band-muted, var(--gray-light)); }
 
 /* Teaching signatures keep the prompt and reference material in one place. */
-.slide:is(.prediction, .readings, .trace, .measurement) .content {
+.slide:is(.readings, .trace) .content {
   top: calc(var(--margin) * 1.55); bottom: calc(var(--margin) * 1.35);
   font-size: var(--normal); line-height: 1.25; gap: 0.85em;
 }
-.slide:is(.prediction, .readings) .cue,
-.slide:is(.prediction, .readings) .evidence {
+.slide.readings .cue,
+.slide.readings .evidence {
   display: block; font-size: var(--small); color: var(--gray);
 }
-.slide:is(.prediction, .readings) .cue { color: var(--part-color); }
+.slide.readings .cue { color: var(--part-color); }
 .slide.readings .given { font-size: var(--large); }
 .slide.readings .reading-list { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1em; }
 .slide.trace .content { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: var(--margin); }
@@ -226,16 +226,6 @@ body.print .slide.trace .trace-code .copy { display: block; }
 .slide.trace .trace-states { display: grid; align-items: center; min-height: 4em; }
 .slide.trace .trace-states > * { grid-area: 1 / 1; }
 .slide.trace .trace-states > [hidden] { display: block; visibility: hidden; }
-.slide.measurement .measurements { width: 100%; list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55em; }
-.slide.measurement .measurements li { display: grid; grid-template-columns: 1fr 1.6fr; align-items: center; gap: 0.8em; }
-.slide.measurement .measurements button {
-  font: inherit; color: inherit; text-align: left; background: transparent; cursor: pointer;
-  border: 2px solid var(--gray); border-radius: 0.15em; padding: 0.18em 0.4em;
-}
-.slide.measurement .measurements button[aria-expanded="true"] { color: var(--part-color); border-color: currentColor; }
-.slide.measurement .measurements button:focus-visible { outline: 4px solid var(--part-color); outline-offset: 4px; }
-.slide.measurement .measurements span { font-size: var(--small); }
-.slide.measurement .measurements .unselected { visibility: hidden; }
 
 /* a checklist: one box per line, ticked in green or left open. The tick is an
  * SVG with its own data-step (stagekit.js), drawn in when it appears one step
@@ -264,6 +254,32 @@ body.print .slide.trace .trace-code .copy { display: block; }
 .slide.checklist li:not(.open):not(.unticked):has(.check-tick:not([data-step])) .check-box,
 .slide.checklist li:not(.unticked):has(.check-tick.shown) .check-box,
 .slide.checklist li.ticked .check-box { border-color: var(--green); }
+/* a symbol in place of the box (data-mark), drawn in the colour of its meaning:
+ * green for a pro, red for what speaks against or halts, yellow for caution,
+ * blue for an idea */
+.slide.checklist li.marked { cursor: default; }
+.slide.checklist .mark { flex: none; width: 1em; height: 1em; margin-top: 0.12em; }
+.slide.checklist .mark svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor;
+  stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.slide.checklist :is(.mark-pro, .mark-con) .mark svg { stroke-width: 3.6; }
+.slide.checklist .mark-pro .mark { color: var(--green); }
+.slide.checklist :is(.mark-con, .mark-problem, .mark-stop) .mark { color: var(--red); }
+.slide.checklist .mark-caution .mark { color: var(--yellow); }
+.slide.checklist .mark-idea .mark { color: var(--blue); }
+/* two or more lists side by side, a thin line between them; each column's
+ * title takes the colour of its symbol */
+.slide.checklist .check-columns { position: absolute; left: var(--margin); right: var(--margin); top: 0; bottom: 0;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: center; align-items: start;
+  gap: calc(var(--margin) / 2); }
+.slide.has-punch.checklist .check-columns { top: calc(var(--margin) * 1.6); bottom: calc(var(--margin) * 1.6); }
+.slide.checklist .check-column { display: flex; flex-direction: column; gap: 0.6em; }
+.slide.checklist .check-column + .check-column { border-left: 2px solid var(--gray-dark); padding-left: calc(var(--margin) / 2); }
+.slide.checklist .check-columns ul.checks { position: static; justify-content: flex-start; }
+.slide.checklist .check-title { font-size: var(--small); color: var(--gray); }
+.slide.checklist .check-column[data-mark="pro"] .check-title { color: var(--green); }
+.slide.checklist .check-column:is([data-mark="con"], [data-mark="problem"], [data-mark="stop"]) .check-title { color: var(--red); }
+.slide.checklist .check-column[data-mark="caution"] .check-title { color: var(--yellow); }
+.slide.checklist .check-column[data-mark="idea"] .check-title { color: var(--blue); }
 
 /* --- the logo: top right on every slide, if the theme has one ------------
  * theme.py writes --logo (the picture as a data URI) and --logo-w from
