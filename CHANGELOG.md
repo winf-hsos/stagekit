@@ -13,6 +13,8 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+## 0.17.0 (2026-12-01)
+
 - **Nie ein einzelnes Wort allein in der letzten Zeile** (Nicolas, 30.11.2026). stagekit.js verbindet die letzten zwei Wörter jedes Textblocks mit einem geschützten Leerzeichen; Code, Zeichnungen und zwei Wörter von zusammen mehr als 24 Zeichen bleiben, wie sie sind. **Bestehende Decks:** Wo bisher ein Wort allein in der letzten Zeile stand, wandert das vorletzte mit; sonst ändert sich nichts. Die Randprüfung des Exports meldet Text weiter mit gewöhnlichem Leerzeichen.
 
 - **Kästchen und Symbole mittig zum Text** (Nicolas, 30.11.2026). In `checklist` stehen Kästchen und Symbol jetzt in der Mitte ihres Punkts statt auf Höhe der ersten Zeile. **Bestehende Decks:** Bei Punkten mit `.sub` rückt das Kästchen ein Stück nach unten.
