@@ -119,9 +119,9 @@ def warnings(data, minutes):
         if s["layout"] == "checklist" and s.get("checks", 0) > CHECKS_MAX:
             out.append(f"{tag}: {s['checks']} Punkte in der Checkliste, höchstens {CHECKS_MAX} passen lesbar auf eine Folie")
         if s["layout"] == "checklist" and s.get("mixed"):
-            out.append(f"{tag}: Vor- und Nachteile in einer Liste; besser zwei Listen nebeneinander (je ein ul.checks mit data-mark und data-title)")
+            out.append(f"{tag}: Gegensätze (pro und con, do und dont) in einer Liste; besser zwei Listen nebeneinander (je ein ul.checks mit data-mark und data-title)")
         if s.get("unknownMarks"):
-            out.append(f"{tag}: unbekanntes data-mark {', '.join(s['unknownMarks'])}; bekannt sind pro, con, problem, idea, caution, stop")
+            out.append(f"{tag}: unbekanntes data-mark {', '.join(s['unknownMarks'])}; bekannt sind pro, con, problem, idea, caution, stop, do, dont, question, info, goal")
     # the same layout again and again
     run = []
     for s in content + [None]:

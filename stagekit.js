@@ -78,7 +78,8 @@
    *              before and after with a line between them (see below)
    *   checklist  <ul class="checks"><li data-checked>…</li><li data-check="1">…</li><li>…</li></ul>,
    *              boxes ticked from the start, on a step, or left open;
-   *              data-mark="pro|con|problem|idea|caution|stop" puts a symbol in
+   *              data-mark="pro|con|problem|idea|caution|stop|do|dont|question|
+   *              info|goal" puts a symbol in
    *              place of the box, two lists stand side by side
    *
    * stagekit only wraps the pieces of number and quote into a .content block
@@ -136,6 +137,11 @@
     idea: '<path d="M9 17c0-3-3.5-4.5-3.5-8.5a6.5 6.5 0 0 1 13 0c0 4-3.5 5.5-3.5 8.5zM9.75 20.5h4.5"/>',
     caution: '<path d="M12 3 22 20.5H2z M12 9.5v5 M12 17.6v.1"/>',
     stop: '<path d="M8.2 2.8h7.6l5.4 5.4v7.6l-5.4 5.4H8.2l-5.4-5.4V8.2z M7.5 12h9"/>',
+    do: '<path d="M5 12.5 10 17.5 19 7"/>',
+    dont: '<path d="M6 6l12 12M18 6 6 18"/>',
+    question: '<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-.9.5-1.5 1.1-1.5 2.1M12 17.2v.1"/>',
+    info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.8M12 7.4v.1"/>',
+    goal: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
   };
   // Two or more lists on one slide stand side by side, each with its data-title
   // above it: pros next to cons rather than mixed in one list.

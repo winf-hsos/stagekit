@@ -86,8 +86,9 @@ function report() {
       source: !!s.querySelector(".footnote, .quote-by"),
       labels: s.querySelectorAll(".compare-label").length,
       checks: s.querySelectorAll("ul.checks > li").length,
-      // pros and cons in one list instead of two side by side
-      mixed: [...s.querySelectorAll("ul.checks")].some((ul) => ul.querySelector(".mark-pro") && ul.querySelector(".mark-con")),
+      // opposites (pros and cons, do and don't) in one list instead of two side by side
+      mixed: [...s.querySelectorAll("ul.checks")].some((ul) =>
+        (ul.querySelector(".mark-pro") && ul.querySelector(".mark-con")) || (ul.querySelector(".mark-do") && ul.querySelector(".mark-dont"))),
       // a data-mark stagekit does not know: the item falls back to a box
       unknownMarks: [...new Set([...s.querySelectorAll("ul.checks > li")]
         .filter((li) => (li.dataset.mark || li.parentElement.dataset.mark) && !li.classList.contains("marked"))

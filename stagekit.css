@@ -255,17 +255,19 @@ body.print .slide.trace .trace-code .copy { display: block; }
 .slide.checklist li:not(.unticked):has(.check-tick.shown) .check-box,
 .slide.checklist li.ticked .check-box { border-color: var(--green); }
 /* a symbol in place of the box (data-mark), drawn in the colour of its meaning:
- * green for a pro, red for what speaks against or halts, yellow for caution,
- * blue for an idea */
+ * green for a pro and what to do, red for what speaks against, halts or is not
+ * to be done, yellow for caution and an open question, blue for an idea and a
+ * note, the text colour for a goal */
 .slide.checklist li.marked { cursor: default; }
 .slide.checklist .mark { flex: none; width: 1em; height: 1em; margin-top: 0.12em; }
 .slide.checklist .mark svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor;
   stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.slide.checklist :is(.mark-pro, .mark-con) .mark svg { stroke-width: 3.6; }
-.slide.checklist .mark-pro .mark { color: var(--green); }
-.slide.checklist :is(.mark-con, .mark-problem, .mark-stop) .mark { color: var(--red); }
-.slide.checklist .mark-caution .mark { color: var(--yellow); }
-.slide.checklist .mark-idea .mark { color: var(--blue); }
+.slide.checklist :is(.mark-pro, .mark-con, .mark-do, .mark-dont) .mark svg { stroke-width: 3.6; }
+.slide.checklist :is(.mark-pro, .mark-do) .mark { color: var(--green); }
+.slide.checklist :is(.mark-con, .mark-problem, .mark-stop, .mark-dont) .mark { color: var(--red); }
+.slide.checklist :is(.mark-caution, .mark-question) .mark { color: var(--yellow); }
+.slide.checklist :is(.mark-idea, .mark-info) .mark { color: var(--blue); }
+.slide.checklist .mark-goal .mark { color: var(--white); }
 /* two or more lists side by side, a thin line between them; each column's
  * title takes the colour of its symbol */
 .slide.checklist .check-columns { position: absolute; left: var(--margin); right: var(--margin); top: 0; bottom: 0;
@@ -276,10 +278,11 @@ body.print .slide.trace .trace-code .copy { display: block; }
 .slide.checklist .check-column + .check-column { border-left: 2px solid var(--gray-dark); padding-left: calc(var(--margin) / 2); }
 .slide.checklist .check-columns ul.checks { position: static; justify-content: flex-start; }
 .slide.checklist .check-title { font-size: var(--small); color: var(--gray); }
-.slide.checklist .check-column[data-mark="pro"] .check-title { color: var(--green); }
-.slide.checklist .check-column:is([data-mark="con"], [data-mark="problem"], [data-mark="stop"]) .check-title { color: var(--red); }
-.slide.checklist .check-column[data-mark="caution"] .check-title { color: var(--yellow); }
-.slide.checklist .check-column[data-mark="idea"] .check-title { color: var(--blue); }
+.slide.checklist .check-column:is([data-mark="pro"], [data-mark="do"]) .check-title { color: var(--green); }
+.slide.checklist .check-column:is([data-mark="con"], [data-mark="problem"], [data-mark="stop"], [data-mark="dont"]) .check-title { color: var(--red); }
+.slide.checklist .check-column:is([data-mark="caution"], [data-mark="question"]) .check-title { color: var(--yellow); }
+.slide.checklist .check-column:is([data-mark="idea"], [data-mark="info"]) .check-title { color: var(--blue); }
+.slide.checklist .check-column[data-mark="goal"] .check-title { color: var(--white); }
 
 /* --- the logo: top right on every slide, if the theme has one ------------
  * theme.py writes --logo (the picture as a data URI) and --logo-w from
