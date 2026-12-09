@@ -13,6 +13,8 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+- **Agendapunkte führen zu ihrem Teil** (Nicolas, 09.12.2026). Ein Klick auf einen Punkt der erzeugten Agenda springt zur Folie seines Teils, so wie ein Klick in die Ortsleiste. Als Link zu sehen ist das nicht, nur der Mauszeiger wird beim Darüberfahren zur Hand. Eine selbst geschriebene Agenda bekommt dasselbe, wenn ihre `.agenda-item` ein `data-part` tragen; ein Punkt ohne passende Teilfolie bleibt gewöhnlicher Text. Ein Klick auf einen Punkt blättert nicht mehr, ein Klick daneben weiter wie bisher. **Bestehende Decks:** nichts zu tun, das Aussehen ändert sich nicht.
+
 ## 0.17.0 (2026-12-01)
 
 - **Nie ein einzelnes Wort allein in der letzten Zeile** (Nicolas, 30.11.2026). stagekit.js verbindet die letzten zwei Wörter jedes Textblocks mit einem geschützten Leerzeichen; Code, Zeichnungen und zwei Wörter von zusammen mehr als 24 Zeichen bleiben, wie sie sind. **Bestehende Decks:** Wo bisher ein Wort allein in der letzten Zeile stand, wandert das vorletzte mit; sonst ändert sich nichts. Die Randprüfung des Exports meldet Text weiter mit gewöhnlichem Leerzeichen.

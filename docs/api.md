@@ -9,7 +9,7 @@ die Vorlage der `style.toml`. Beim Schreiben von HTML und `deck.js` daneben offe
 ```html
 <div class="deck" data-title="…" data-subtitle="…" data-parts='["a","b"]' data-part-colors='{"a":"#009ee3"}'>
   <section class="slide title"></section>
-  <section class="slide agenda"></section>
+  <section class="slide agenda"></section>  <!-- ein Klick auf einen Punkt springt zu seinem Teil -->
   <section class="slide part" data-part="a"></section>
   <section class="slide">
     <h2>heading</h2>

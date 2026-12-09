@@ -130,6 +130,8 @@ body.print .slide .code.figcode { display: none; }
 .slide.agenda .content { gap: 0.15em; }
 .slide.agenda .agenda-item { font-size: var(--normal); color: var(--gray-light); }
 .slide.agenda .agenda-item .n { display: inline-block; width: 1.6em; color: var(--gray); font-family: var(--mono); }
+/* a click on an item jumps to its part; only the pointer shows it */
+.slide.agenda .agenda-item.jump { cursor: pointer; }
 .slide.part .content { justify-content: center; }
 .slide.part .part-text { font-size: var(--large); }
 .slide.part .part-n { font-size: var(--small); color: var(--gray); font-family: var(--mono); }

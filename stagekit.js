@@ -5,7 +5,8 @@
  * adds what every deck needs and nothing else:
  *
  *   - title slide and agenda, generated from the deck's data attributes
- *     (put an empty <section class="slide title"> / "agenda" where they go)
+ *     (put an empty <section class="slide title"> / "agenda" where they go);
+ *     a click on an agenda item jumps to the slide of its part
  *   - section slides: <section class="slide part" data-part="name">, which
  *     also set the current part for the location bar
  *   - a location bar on every content slide (part name, progress)
@@ -55,6 +56,8 @@
   const agenda = $(".slide.agenda", deck);
   if (agenda && bare(agenda)) {
     agenda.insertAdjacentHTML("afterbegin", `<div class="content">${parts.map((p, i) => `<div class="agenda-item"><span class="n">${i + 1}</span>${p}</div>`).join("")}</div>`);
+    // each item knows its part, so a click can jump there (further down)
+    $$(".agenda-item", agenda).forEach((item, i) => { item.dataset.part = parts[i]; });
   }
   $$(".slide.part", deck).forEach((s) => {
     if (!bare(s)) return;
@@ -1146,11 +1149,19 @@
     return;
   }
 
-  // --- the location bar jumps to a part ------------------------------------------
+  // --- the location bar and the agenda jump to a part ----------------------------
+  // An agenda item leads to the slide of its part. Nothing shows that it is a
+  // link but the pointer on hover; an item without a part slide stays plain.
+  const partSlide = (name) => slides.findIndex((s) => s.classList.contains("part") && s.dataset.part === name);
+  $$(".slide.agenda .agenda-item[data-part]", deck).forEach((item) => {
+    if (partSlide(item.dataset.part) < 0) return;
+    item.classList.add("jump");
+    item.dataset.noAdvance = "1";     // the items lie where a click would step back
+  });
   document.addEventListener("click", (ev) => {
-    const seg = ev.target.closest(".location .seg");
+    const seg = ev.target.closest(".location .seg, .slide.agenda .agenda-item.jump");
     if (!seg) return;
-    const target = slides.findIndex((s) => s.classList.contains("part") && s.dataset.part === seg.dataset.part);
+    const target = partSlide(seg.dataset.part);
     if (target >= 0) show(target, 0);
   });
 
