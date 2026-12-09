@@ -13,6 +13,8 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+## 0.18.0 (2026-12-09)
+
 - **Agendapunkte führen zu ihrem Teil** (Nicolas, 09.12.2026). Ein Klick auf einen Punkt der erzeugten Agenda springt zur Folie seines Teils, so wie ein Klick in die Ortsleiste. Als Link zu sehen ist das nicht, nur der Mauszeiger wird beim Darüberfahren zur Hand. Eine selbst geschriebene Agenda bekommt dasselbe, wenn ihre `.agenda-item` ein `data-part` tragen; ein Punkt ohne passende Teilfolie bleibt gewöhnlicher Text. Ein Klick auf einen Punkt blättert nicht mehr, ein Klick daneben weiter wie bisher. **Bestehende Decks:** nichts zu tun, das Aussehen ändert sich nicht.
 
 ## 0.17.0 (2026-12-01)
