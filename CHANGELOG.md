@@ -13,6 +13,8 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+## 0.19.0 (2026-12-13)
+
 - **Signature-Layout `clippings`** (Nicolas, 13.12.2026). Es zeigt einen oder mehrere Ausschnitte aus Screenshots und Dokumenten auf Papier mit gerissenen Kanten, leichter Neigung und gelber Markierung, die über alle Schritte bis ins PDF an ihrer Stelle bleiben. Beispiele stehen in `examples/layouts/` und `examples/hsos/`, und `review.py` warnt bei mehr als zwei Spalten, mehr als drei Ausschnitten je Spalte, fehlender Bildbeschreibung und unvollständigen Werten in `data-crop` oder `data-highlight`. **Bestehende Decks:** nichts zu tun; Projekte holen die neue Form mit `tools/sync.py`.
 
 ## 0.18.0 (2026-12-09)
