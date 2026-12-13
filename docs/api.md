@@ -144,6 +144,29 @@ Stehen zwei oder mehr `ul.checks` auf einer Folie, setzt stagekit sie nebeneinan
 
 Die Zahl zählt nur, wenn die Folie mit einem Schritt nach vorn erreicht wird; ein Sprung, ein frisches Laden, die Druckansicht und der Export zeigen den Endwert, ebenso bei reduzierter Bewegung. Trennzeichen und Einheit bleiben beim Zählen stehen (`1,250 kb`).
 
+**Ausschnitte aus Screenshots und Dokumenten (`clippings`).** Ein `figure` ergibt eine Spalte, zwei ergeben zwei gleich breite Spalten. Je Spalte ein bis drei Bilder in Lesereihenfolge einfügen. Zwei stehen untereinander, bei drei folgen unter dem großen Ausschnitt zwei kleine nebeneinander. Eine optionale Beschriftung in `figcaption` kann die Jahreszahl oder den Messwert mit `b` betonen.
+
+```html
+<section class="slide clippings">
+  <h2>Wie lange dauerte der zweite Versuch?</h2>
+  <figure>
+    <figcaption><b>Versuch 1</b> Aufbau</figcaption>
+    <img src="img/aufbau.png" alt="Ein Sensor gegenüber der Lichtquelle">
+  </figure>
+  <figure data-step="1">
+    <figcaption><b>Versuch 2</b> Messwerte</figcaption>
+    <img src="img/bericht.png" data-crop="0 1270 840 414" data-tear="bottom"
+         data-highlight="4.5 79 92 14" alt="Die Rate sank von 100 auf 20 Symbole pro Sekunde.">
+  </figure>
+  <div class="footnote">Quelle: Laborbericht</div>
+</section>
+```
+
+- Ohne `data-crop` erscheint das ganze Bild. Für einen Ausschnitt sind die vier Werte Abstand von links, Abstand von oben, Breite und Höhe **in Pixeln des Originalbilds**. Der Zuschnitt betrifft die Ansicht. Nur Bilder ins Deck aufnehmen, deren vollständiger Inhalt weitergegeben werden darf.
+- `data-highlight` setzt den Textmarker in derselben Reihenfolge **in Prozent des sichtbaren Ausschnitts**. Er dreht sich mit dem Papier. Für ein schon markiertes Bild das Attribut weglassen.
+- `data-tear` benennt die gerissenen Kanten, etwa `"top bottom"`. Zur Wahl stehen `top`, `right`, `bottom` und `left`. Vorgabe ist `"bottom right"`. Mit `"none"` bleiben alle Kanten gerade. `data-tilt="-1.5"` ersetzt die voreingestellte Neigung durch eine Gradzahl, `"0"` richtet den Ausschnitt gerade aus.
+- `data-step` an `figure`, `figcaption` oder `img` steuert den Aufbau. Beispiele zeigen die Galerie in `examples/layouts/layouts.html` mit einem Ausschnitt und das Hochschuldesign in `examples/hsos/hsos.html` mit fünf Ausschnitten.
+
 **Zwei Lehrbeispiele** stehen im letzten Teil von `examples/layouts/layouts.html`. Beide bauen auf einem `.content`-Block auf, und Texte wie Einheiten kommen aus dem Deck.
 
 - `trace`: Den Quelltext in `<div class="code trace-code" data-language="python">` setzen, mit einem `<div>` je Zeile und einem leeren `<div></div>` für eine Leerzeile. Daneben steht `<div class="trace-states"><div data-line="0">Anfangszustand</div><div data-line="1">Zustand nach Zeile 1</div>…</div>`, wobei jeder weitere Zustand einen Frame erzeugt. `data-line` zählt die Zeilen ab eins einschließlich der Leerzeilen; die aktive Zeile trägt einen Rand und eine hinterlegte Fläche, und bei einer Schleife darf dieselbe Zeile mehrmals vorkommen. Die Galerie zeigt, wie eine Zeichnung auf den aktiven Zustand reagiert und eine Animation während einer Anweisung den Zeitverlauf darstellt.

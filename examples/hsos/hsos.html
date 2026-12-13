@@ -86,6 +86,28 @@ print(counts.most_common(2))</div>
     <aside class="notes">Before and after.</aside>
   </section>
 
+  <section class="slide clippings">
+    <h2>What does a lower error rate cost?</h2>
+    <figure>
+      <figcaption><b>10 ms</b> per symbol in the first run</figcaption>
+      <img src="../layouts/img/optical-link.png" data-crop="0 0 990 458" data-highlight="35 82 27.5 9"
+           alt="The lab sent the same message twice, varying the time spent reading each symbol.">
+      <img src="../layouts/img/optical-link.png" data-crop="0 500 490 364" data-step="1" data-tear="top bottom" data-tilt="-2.5"
+           alt="The light signal encodes the sequence 0 1 0 1 1 0.">
+      <img src="../layouts/img/optical-link.png" data-crop="500 500 490 370" data-step="1" data-tear="top bottom" data-tilt="2"
+           alt="Python divides 1,000 by the duration in milliseconds to get the symbol rate.">
+    </figure>
+    <figure>
+      <figcaption data-step="2"><b>50 ms</b> per symbol in the second run</figcaption>
+      <img src="../layouts/img/optical-link.png" data-crop="0 900 990 324" data-tear="bottom" data-step="2"
+           alt="The receiver misread one bit in a hundred in the second run.">
+      <img src="../layouts/img/optical-link.png" data-crop="0 1270 840 508" data-tilt="-1.8" data-step="3"
+           data-highlight="44.5 83.5 34 8.5" alt="Errors fell from eight to one, and the same message took five times as long.">
+    </figure>
+    <div class="footnote">Source: sample lab report with illustrative data</div>
+    <aside class="notes">The first excerpt sets up the experiment. Reveal the waveform and the calculation together. After showing the result, ask how long the same message took. The table gives both rates and the cost of the improvement.</aside>
+  </section>
+
   <section class="slide fullbleed">
     <img class="photo" src="../animations/img/motherboard.jpg">
     <div class="photo-text">Where on this board does the data wait?</div>

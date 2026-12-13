@@ -12,6 +12,7 @@ Principles:
 What it adds to a plain HTML page:
 
 - **Drawings are SVG** (`draw.js`): boxes, arrows, wires carrying current, gates, lamps, switches, truth tables, verdicts, formulas. They scale without loss and read their colours from the theme.
+- **Document clippings** (`slide clippings`) show a screenshot or arrange several excerpts in one or two columns. Crop in source pixels, choose torn edges and highlight a passage. See the [single excerpt](examples/layouts/layouts.html) and [five excerpts from a lab report](examples/hsos/hsos.html).
 - **Demonstrators run on the slide** (`<div class="embed"><iframe …>`), not behind a link.
 - **Animations** (`anim.js`): a drawing can run in segments (draw, fade, move along a wire, recolour, count, zoom the camera). Every segment ends in a keyframe that is a build-up step, so the PDF and the contact sheet show each one; → plays the next segment, R replays the slide. See `examples/animations/`.
 - **Live polls** (`<section class="slide poll">`): the audience answers on their phones, the slide shows a QR code and the results.

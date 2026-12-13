@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Clipping layout checks</title>
+<link rel="stylesheet" href="../../themes/default.css">
+<link rel="stylesheet" href="../../stagekit.css">
+<div class="deck">
+  <section class="slide clippings">
+    <figure>
+      <img src="img/photo.jpg" alt="Whole photograph" data-tilt="0">
+    </figure>
+    <figure data-step="1">
+      <figcaption>detail</figcaption>
+      <img src="img/photo.jpg" data-crop="40 50 320 160" data-highlight="10 25 40 15" alt="Detail">
+      <img src="img/photo.jpg" data-step="2" data-tear="none" alt="Whole photograph again">
+    </figure>
+  </section>
+</div>
+<script src="../../stagekit.js"></script>
+<script>
+  window.addEventListener("load", () => {
+    const printing = document.body.classList.contains("print");
+    const pages = document.querySelectorAll(".slide.clippings");
+    if (printing && pages.length !== 3) return;
+    let edge;
+    for (const step of printing ? [0, 1, 2] : [0, 1, 2, 1, 0]) {
+      if (!printing) window.stagekit.showFrame(step);
+      const page = pages[printing ? step : 0];
+      const papers = page.querySelectorAll(".clipping-paper");
+      const visible = [...papers].filter(p => getComputedStyle(p).visibility === "visible");
+      if (visible.length !== step + 1) return;
+      const whole = papers[0].querySelector("img");
+      if (!whole.naturalWidth || !whole.offsetWidth || whole.offsetHeight > papers[0].closest(".clipping-slot").offsetHeight) return;
+      if (edge && papers[0].style.clipPath !== edge) return;
+      edge = papers[0].style.clipPath;
+      if (!edge.startsWith("polygon(")) return;
+      const detail = papers[1];
+      if (detail.querySelector("svg").getAttribute("viewBox") !== "40 50 320 160") return;
+      if (!detail.offsetWidth || Math.abs(detail.offsetWidth - 2 * detail.offsetHeight) > 1) return;
+      const stripe = detail.querySelector(".clipping-highlight");
+      if (Math.abs(stripe.offsetWidth - 0.4 * detail.offsetWidth) > 1) return;
+    }
+    document.title = "Clippings passed";
+  });
+</script>
+</html>

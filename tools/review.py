@@ -59,8 +59,8 @@ LAYOUT_NAMES = {"figure": "Zeichnung", "lines": "Zeilen", "columns": "Spalten", 
                 "embed": "Demo", "statement": "Aussage", "poll": "Abfrage", "other": "sonstiges",
                 "number": "große Zahl", "quote": "Zitat", "timeline": "Zeitleiste", "fullbleed": "Vollbildfoto",
                 "compare": "Vorher/Nachher", "checklist": "Checkliste",
-                "trace": "Ausführungsprotokoll", "readings": "Lesarten"}
-SIGNATURE = {"number", "quote", "timeline", "fullbleed", "compare", "checklist", "trace", "readings"}   # signature layouts: an accent, never twice in a row
+                "trace": "Ausführungsprotokoll", "readings": "Lesarten", "clippings": "Bildausschnitte"}
+SIGNATURE = {"number", "quote", "timeline", "fullbleed", "compare", "checklist", "trace", "readings", "clippings"}   # signature layouts: an accent, never twice in a row
 
 
 def read_deck(deck):
@@ -116,6 +116,12 @@ def warnings(data, minutes):
             out.append(f"{tag}: {what} ohne Quelle (Fußnote bzw. .quote-by)")
         if s["layout"] == "compare" and s.get("labels", 2) < 2:
             out.append(f"{tag}: Vorher/Nachher ohne Beschriftung beider Seiten (data-label)")
+        if s["layout"] == "clippings":
+            counts = s.get("clippingCounts", [])
+            if not 1 <= len(counts) <= 2 or any(n < 1 or n > 3 for n in counts):
+                out.append(f"{tag}: Eine oder zwei Spalten mit je einem bis drei Ausschnitten verwenden")
+            if s.get("missingAlt"):
+                out.append(f"{tag}: Einem Ausschnitt fehlt die Bildbeschreibung (alt)")
         if s["layout"] == "checklist" and s.get("checks", 0) > CHECKS_MAX:
             out.append(f"{tag}: {s['checks']} Punkte in der Checkliste, höchstens {CHECKS_MAX} passen lesbar auf eine Folie")
         if s["layout"] == "checklist" and s.get("mixed"):

@@ -202,6 +202,31 @@ body.print .slide .code.figcode { display: none; }
   background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0) 100%); pointer-events: none; }
 .slide.compare:not(:has(h2)) .footnote { color: var(--band-muted, var(--gray-light)); }
 
+/* Document clippings. Each figure is one source, with a large lead and
+ * optional supporting excerpts. Hidden steps keep their grid positions. */
+.slide.clippings .clipping-board {
+  position: absolute; inset: calc(var(--margin) * 1.25) var(--margin) var(--margin);
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr); gap: var(--margin);
+}
+.slide.clippings.has-punch .clipping-board { bottom: calc(var(--margin) * 2); }
+.slide.clippings figure { margin: 0; display: flex; flex-direction: column; gap: 30px; }
+.slide.clippings figure[data-step]:not(.shown) { opacity: 0; }
+.slide.clippings figcaption { font-size: var(--small); color: var(--gray); }
+.slide.clippings figcaption b { color: var(--part-color); }
+.slide.clippings .clipping-pile { flex: 1; display: grid; gap: 24px; grid-auto-rows: minmax(0, 1fr); }
+.slide.clippings .clipping-slot { container-type: size; display: grid; place-items: center; min-width: 0; }
+.slide.clippings .clipping-pile:has(> :nth-child(3)) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1.16fr 1fr; }
+.slide.clippings .clipping-pile:has(> :nth-child(3)) > :first-child { grid-column: 1 / -1; }
+.slide.clippings .clipping-shadow { rotate: -1.5deg; filter: drop-shadow(2px 5px 7px rgb(0 0 0 / 32%)); }
+.slide.clippings .clipping-slot:nth-child(2) .clipping-shadow { rotate: 1.8deg; }
+.slide.clippings .clipping-slot:nth-child(3) .clipping-shadow { rotate: -2deg; }
+.slide.clippings figure:nth-child(even) .clipping-slot:first-child .clipping-shadow { rotate: 1.2deg; }
+.slide.clippings .clipping-paper { position: relative; background: white; isolation: isolate; overflow: hidden; }
+.slide.clippings .clipping-paper > img { display: block; max-width: 100cqw; max-height: 100cqh; }
+.slide.clippings .clipping-paper > svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.slide.clippings .clipping-highlight { position: absolute; background: var(--marker, #ffe641); mix-blend-mode: multiply; }
+
 /* Teaching signatures keep the prompt and reference material in one place. */
 .slide:is(.readings, .trace) .content {
   top: calc(var(--margin) * 1.55); bottom: calc(var(--margin) * 1.35);

@@ -110,6 +110,103 @@
       li.insertAdjacentHTML("afterbegin", `<span class="date">${li.dataset.date || ""}</span><span class="dot"></span>`);
     });
   });
+  // A paper edge is cut in local percentages. Use a fixed sequence so the
+  // same clipping has the same outline on a jump, in print and after a reload.
+  function tornPaper(edges, seed) {
+    const points = [];
+    function edge(name, x, y, dx, dy) {
+      points.push(x + "% " + y + "%");
+      if (!edges.includes(name)) return;
+      const count = dx ? 128 : 64;
+      for (let i = 1; i < count; i++) {
+        seed = (seed * 16807) % 2147483647;
+        const inset = (0.08 + seed / 2147483647) * (dx ? 2.2 : 1.15);
+        const px = x + dx * 100 * i / count - dy * inset;
+        const py = y + dy * 100 * i / count + dx * inset;
+        points.push(px.toFixed(2) + "% " + py.toFixed(2) + "%");
+      }
+    }
+    edge("top", 0, 0, 1, 0);
+    edge("right", 100, 0, 0, 1);
+    edge("bottom", 100, 100, -1, 0);
+    edge("left", 0, 100, 0, -1);
+    return "polygon(" + points.join(",") + ")";
+  }
+
+  function clippingRect(value) {
+    if (!value) return null;
+    const rect = value.trim().split(/\s+/).map(Number);
+    const [x, y, width, height] = rect;
+    return rect.length === 4 && rect.every(Number.isFinite) && x >= 0 && y >= 0 && width > 0 && height > 0 ? rect : null;
+  }
+
+  // A viewBox crops in source pixels without waiting for image decoding.
+  // This also works when print mode clones the slide during initialisation.
+  function cropScreenshot(img, rect) {
+    const ns = "http://www.w3.org/2000/svg";
+    const view = document.createElementNS(ns, "svg");
+    view.setAttribute("viewBox", rect.join(" "));
+    view.setAttribute("role", "img");
+    view.setAttribute("aria-label", img.alt);
+    const image = document.createElementNS(ns, "image");
+    image.setAttribute("href", img.getAttribute("src"));
+    view.append(image);
+    return view;
+  }
+
+  $$(".slide.clippings", deck).forEach((slide) => {
+    const board = document.createElement("div");
+    board.className = "clipping-board";
+    const groups = $$(":scope > figure", slide);
+    let seed = 0;
+    groups.forEach((group) => {
+      board.append(group);
+      const pile = document.createElement("div");
+      pile.className = "clipping-pile";
+      const images = $$(":scope > img", group);
+      images.forEach((img) => {
+        const slot = document.createElement("div");
+        slot.className = "clipping-slot";
+        if (img.hasAttribute("data-step")) {
+          slot.dataset.step = img.dataset.step;
+          img.removeAttribute("data-step");
+        }
+        const shadow = document.createElement("div");
+        shadow.className = "clipping-shadow";
+        if (img.dataset.tilt) shadow.style.rotate = Number(img.dataset.tilt) + "deg";
+        const paper = document.createElement("div");
+        paper.className = "clipping-paper";
+        const edges = (img.dataset.tear || "bottom right").split(/\s+/);
+        paper.style.clipPath = tornPaper(edges, ++seed);
+        const crop = clippingRect(img.dataset.crop);
+        const mark = clippingRect(img.dataset.highlight);
+        if ((img.hasAttribute("data-crop") && !crop) || (img.hasAttribute("data-highlight") && !mark)) {
+          slot.classList.add("invalid-clipping");
+        }
+        if (crop) {
+          const ratio = crop[2] / crop[3];
+          paper.style.width = "min(100cqw, " + (100 * ratio) + "cqh)";
+          paper.append(cropScreenshot(img, crop));
+          img.remove();
+        } else {
+          paper.append(img);
+        }
+        if (mark) {
+          const [x, y, width, height] = mark;
+          const stripe = document.createElement("span");
+          stripe.className = "clipping-highlight";
+          Object.assign(stripe.style, { left: x + "%", top: y + "%", width: width + "%", height: height + "%" });
+          paper.append(stripe);
+        }
+        shadow.append(paper);
+        slot.append(shadow);
+        pile.append(slot);
+      });
+      group.append(pile);
+    });
+    slide.prepend(board);
+  });
+
   // A trace state is a complete snapshot. A repeated line number can describe a loop.
   $$(".slide.trace .trace-code", deck).forEach((block) => block.classList.add("code"));
   $$(".slide.trace .trace-states", deck).forEach((states) => {
