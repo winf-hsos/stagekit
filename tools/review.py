@@ -120,6 +120,8 @@ def warnings(data, minutes):
             counts = s.get("clippingCounts", [])
             if not 1 <= len(counts) <= 2 or any(n < 1 or n > 3 for n in counts):
                 out.append(f"{tag}: Eine oder zwei Spalten mit je einem bis drei Ausschnitten verwenden")
+            if s.get("invalidClipping"):
+                out.append(f"{tag}: data-crop oder data-highlight braucht vier Zahlen (links, oben, Breite, Höhe), Breite und Höhe größer null")
             if s.get("missingAlt"):
                 out.append(f"{tag}: Einem Ausschnitt fehlt die Bildbeschreibung (alt)")
         if s["layout"] == "checklist" and s.get("checks", 0) > CHECKS_MAX:

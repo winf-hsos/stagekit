@@ -449,6 +449,7 @@ table.eq td.note { color: var(--gray); font-size: var(--small); padding-left: 1.
      eine Seite, und dort entscheidet .shown -- diese Regel wuerde sie
      ueberstimmen und jede Seite im Endzustand zeigen. */
   body:not(.print) .slide [data-step] { visibility: visible; }
+  body:not(.print) .slide.clippings figure[data-step] { opacity: 1; }
   .counter, .laser, .laser-trail, .mode-note { display: none; }
   @page { size: 1920px 1080px; margin: 0; }
 }

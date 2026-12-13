@@ -154,11 +154,11 @@
     return view;
   }
 
+  let clippingSeed = 0;     // counts across the deck, so no two clippings share an edge
   $$(".slide.clippings", deck).forEach((slide) => {
     const board = document.createElement("div");
     board.className = "clipping-board";
     const groups = $$(":scope > figure", slide);
-    let seed = 0;
     groups.forEach((group) => {
       board.append(group);
       const pile = document.createElement("div");
@@ -177,7 +177,7 @@
         const paper = document.createElement("div");
         paper.className = "clipping-paper";
         const edges = (img.dataset.tear || "bottom right").split(/\s+/);
-        paper.style.clipPath = tornPaper(edges, ++seed);
+        paper.style.clipPath = tornPaper(edges, ++clippingSeed);
         const crop = clippingRect(img.dataset.crop);
         const mark = clippingRect(img.dataset.highlight);
         if ((img.hasAttribute("data-crop") && !crop) || (img.hasAttribute("data-highlight") && !mark)) {

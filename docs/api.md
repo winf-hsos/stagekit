@@ -144,7 +144,7 @@ Stehen zwei oder mehr `ul.checks` auf einer Folie, setzt stagekit sie nebeneinan
 
 Die Zahl zählt nur, wenn die Folie mit einem Schritt nach vorn erreicht wird; ein Sprung, ein frisches Laden, die Druckansicht und der Export zeigen den Endwert, ebenso bei reduzierter Bewegung. Trennzeichen und Einheit bleiben beim Zählen stehen (`1,250 kb`).
 
-**Ausschnitte aus Screenshots und Dokumenten (`clippings`).** Ein `figure` ergibt eine Spalte, zwei ergeben zwei gleich breite Spalten. Je Spalte ein bis drei Bilder in Lesereihenfolge einfügen. Zwei stehen untereinander, bei drei folgen unter dem großen Ausschnitt zwei kleine nebeneinander. Eine optionale Beschriftung in `figcaption` kann die Jahreszahl oder den Messwert mit `b` betonen.
+**Ausschnitte aus Screenshots und Dokumenten (`clippings`).** Jedes `figure` ergibt eine Spalte, zwei ergeben zwei gleich breite Spalten. Darin stehen ein bis drei Bilder in Lesereihenfolge: zwei untereinander, bei dreien unter dem großen Ausschnitt zwei kleine nebeneinander. Eine Beschriftung in `figcaption` ist freiwillig und kann die Jahreszahl oder den Messwert mit `b` betonen.
 
 ```html
 <section class="slide clippings">
@@ -162,10 +162,10 @@ Die Zahl zählt nur, wenn die Folie mit einem Schritt nach vorn erreicht wird; e
 </section>
 ```
 
-- Ohne `data-crop` erscheint das ganze Bild. Für einen Ausschnitt sind die vier Werte Abstand von links, Abstand von oben, Breite und Höhe **in Pixeln des Originalbilds**. Der Zuschnitt betrifft die Ansicht. Nur Bilder ins Deck aufnehmen, deren vollständiger Inhalt weitergegeben werden darf.
-- `data-highlight` setzt den Textmarker in derselben Reihenfolge **in Prozent des sichtbaren Ausschnitts**. Er dreht sich mit dem Papier. Für ein schon markiertes Bild das Attribut weglassen.
-- `data-tear` benennt die gerissenen Kanten, etwa `"top bottom"`. Zur Wahl stehen `top`, `right`, `bottom` und `left`. Vorgabe ist `"bottom right"`. Mit `"none"` bleiben alle Kanten gerade. `data-tilt="-1.5"` ersetzt die voreingestellte Neigung durch eine Gradzahl, `"0"` richtet den Ausschnitt gerade aus.
-- `data-step` an `figure`, `figcaption` oder `img` steuert den Aufbau. Beispiele zeigen die Galerie in `examples/layouts/layouts.html` mit einem Ausschnitt und das Hochschuldesign in `examples/hsos/hsos.html` mit fünf Ausschnitten.
+- Ohne `data-crop` erscheint das ganze Bild; für einen Ausschnitt nennen die vier Werte Abstand von links, Abstand von oben, Breite und Höhe **in Pixeln des Originalbilds**. Weil der Zuschnitt nur die Ansicht betrifft und das ganze Bild im Deck liegt, gehören nur Bilder hinein, deren vollständiger Inhalt weitergegeben werden darf.
+- `data-highlight` setzt den Textmarker mit denselben vier Angaben **in Prozent des sichtbaren Ausschnitts**, und er dreht sich mit dem Papier; ein Bild, das schon markiert ist, braucht das Attribut nicht. Fehlt bei `data-crop` oder `data-highlight` ein Wert, warnt `review.py`.
+- `data-tear` benennt die gerissenen Kanten aus `top`, `right`, `bottom` und `left`, etwa `"top bottom"`; ohne Angabe reißen `"bottom right"`, und mit `"none"` bleiben alle Kanten gerade. `data-tilt="-1.5"` ersetzt die voreingestellte Neigung durch eine Gradzahl, `"0"` richtet den Ausschnitt gerade aus.
+- `data-step` an `figure`, `figcaption` oder `img` steuert den Aufbau. Die Galerie in `examples/layouts/layouts.html` zeigt einen einzelnen Ausschnitt, das Hochschuldesign in `examples/hsos/hsos.html` fünf in zwei Spalten.
 
 **Zwei Lehrbeispiele** stehen im letzten Teil von `examples/layouts/layouts.html`. Beide bauen auf einem `.content`-Block auf, und Texte wie Einheiten kommen aus dem Deck.
 
