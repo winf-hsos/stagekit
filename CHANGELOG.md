@@ -13,6 +13,8 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+## 0.20.0 (2026-12-16)
+
 - **Tab-Icon für jedes Deck** (Nicolas, 16.12.2026). stagekit setzt beim Laden ein Icon in den Browser-Tab, eine Folie in Hochschulblau `#009ee3`, unabhängig vom Theme, damit ein Deck zwischen vielen Tabs schnell zu finden ist. Das Icon steckt als SVG in `stagekit.js` und braucht keine eigene Datei. Bringt eine Seite schon ein eigenes `<link rel="icon">` mit, bleibt es stehen. **Bestehende Decks:** nichts zu tun; sie zeigen das Icon nach `tools/sync.py`, an Folien, PDF und Export ändert sich nichts.
 
 ## 0.19.0 (2026-12-13)
