@@ -29,6 +29,8 @@ die Vorlage der `style.toml`. Beim Schreiben von HTML und `deck.js` daneben offe
 <!-- Reihenfolge ist Pflicht: deck.js VOR stagekit.js. stagekit ruft beim ersten
      Anzeigen die data-on-show-Funktionen auf; stehen sie danach, fehlen sie noch.
      Sichtbar wird das erst im Export, wo jeder Frame frisch mit ?slide=N laedt. -->
+<!-- Tab-Icon: stagekit setzt eine Folie in Hochschulblau; ein eigenes
+     <link rel="icon" href="…"> im <head> bleibt stehen. -->
 <script src="…/stagekit/draw.js"></script>
 <script src="deck.js"></script>
 <script src="…/stagekit/stagekit.js"></script>

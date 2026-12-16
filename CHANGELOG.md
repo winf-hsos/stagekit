@@ -13,6 +13,8 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+- **Tab-Icon für jedes Deck** (Nicolas, 16.12.2026). stagekit setzt beim Laden ein Icon in den Browser-Tab, eine Folie in Hochschulblau `#009ee3`, unabhängig vom Theme, damit ein Deck zwischen vielen Tabs schnell zu finden ist. Das Icon steckt als SVG in `stagekit.js` und braucht keine eigene Datei. Bringt eine Seite schon ein eigenes `<link rel="icon">` mit, bleibt es stehen. **Bestehende Decks:** nichts zu tun; sie zeigen das Icon nach `tools/sync.py`, an Folien, PDF und Export ändert sich nichts.
+
 ## 0.19.0 (2026-12-13)
 
 - **Signature-Layout `clippings`** (Nicolas, 13.12.2026). Es zeigt einen oder mehrere Ausschnitte aus Screenshots und Dokumenten auf Papier mit gerissenen Kanten, leichter Neigung und gelber Markierung, die über alle Schritte bis ins PDF an ihrer Stelle bleiben. Beispiele stehen in `examples/layouts/` und `examples/hsos/`, und `review.py` warnt bei mehr als zwei Spalten, mehr als drei Ausschnitten je Spalte, fehlender Bildbeschreibung und unvollständigen Werten in `data-crop` oder `data-highlight`. **Bestehende Decks:** nichts zu tun; Projekte holen die neue Form mit `tools/sync.py`.

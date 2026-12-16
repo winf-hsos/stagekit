@@ -24,8 +24,10 @@
  *     named global functions are called with (slide, step)
  *   - live polls: <section class="slide poll" data-poll="id"> with a question
  *     and options; the audience answers on their phones (see "live polls")
+ *   - a tab icon (a slide in HS blue) unless the page brings its own
  *
- * Design values come from theme.css; stagekit.js never sets a colour. */
+ * Design values come from theme.css; stagekit.js never sets a colour on a
+ * slide. The tab icon is the one exception: it is the same for every deck. */
 
 (function () {
   "use strict";
@@ -41,6 +43,23 @@
 
   const deck = $(".deck");
   if (!deck) return;
+
+  // --- tab icon --------------------------------------------------------------
+  // A slide in HS blue, so a deck is easy to find among the tabs. A page with
+  // its own <link rel="icon"> keeps it.
+  if (!$('link[rel~="icon"]')) {
+    const icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+      '<rect x="1.5" y="5.5" width="29" height="21" rx="3" fill="#009ee3"/>' +
+      '<rect x="5.5" y="10" width="14" height="3.2" rx="1.2" fill="#fff"/>' +
+      '<rect x="5.5" y="16.5" width="21" height="2.2" rx="1" fill="#fff" opacity=".85"/>' +
+      '<rect x="5.5" y="21" width="13" height="2.2" rx="1" fill="#fff" opacity=".85"/></svg>';
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.type = "image/svg+xml";
+    link.href = "data:image/svg+xml," + encodeURIComponent(icon);
+    document.head.appendChild(link);
+  }
+
   const title = deck.dataset.title || document.title;
   const subtitle = deck.dataset.subtitle || "";
   let parts = [];
