@@ -13,6 +13,8 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+## 0.21.0 (2026-12-21)
+
 - **Bewertungsskalen in `d.chart()`: `type: "likert"`** (Nicolas, 16.12.2026, für die Lehrevaluation AAI). Je Aussage ein Balken, geteilt in die Antwortstufen, die neutrale Mitte auf einer gemeinsamen Linie, Zustimmung in zwei Stärken der Teilfarbe nach links, Ablehnung in Grautönen nach rechts, die Anzahl in jedem Segment, wo sie passt, und rechts Median, Mittelwert und n. Zustände wie bei den übrigen Diagrammen: `sort` nach Zustimmung, `highlight` für einzelne Zeilen je Aufbauschritt, die Zeilen wandern beim Sortieren an ihren Platz. API in `docs/api.md`, Beispiel im Teil „rating scales“ von `examples/charts/`. **Bestehende Decks:** nichts zu tun; wer Likert-Balken von Hand gezeichnet hat, kann auf `d.chart()` umstellen.
 
 - **Abschnittsfolien nach der Sprache beschriftet** (Meldungen der zentralen Stelle vom 09.12. und des HoCS-Agenten vom 15.12.2026). Über dem Titel einer erzeugten Abschnittsfolie steht bei `<html lang="de">` (aus `language = "de"` in der `style.toml`) „Teil N“ statt „part N“. **Bestehende Decks:** Deutsche Decks zeigen nach `tools/sync.py` von selbst „Teil N“; wo das bisher von Hand gefüllt oder im eigenen CSS überschrieben wurde, kann es weg.
