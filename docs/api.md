@@ -227,6 +227,22 @@ c.steps("fig-enrol");                                    // je Zustand ein Absch
 | `zoom: [min, max]` | Ausschnitt der Werteachse; Gitterlinien gleiten mit, höhere Balken enden oben an der Fläche |
 | `sort: "desc" \| "asc" \| null` | ordnet nach der ersten sichtbaren Reihe; die Balken wandern an ihren Platz |
 
+**Bewertungsskalen (`type: "likert"`)** zeigen je Aussage einen Balken, der in die Antwortstufen einer Skala geteilt ist. Die neutrale Mitte liegt für alle Zeilen auf einer gemeinsamen Linie, die zustimmenden Stufen laufen in zwei Stärken der Teilfarbe nach links, die ablehnenden in Grautönen nach rechts. Jedes Segment trägt seine Anzahl, wo sie hineinpasst, und rechts stehen Median, Mittelwert und n (`stats: false` nimmt die Spalte weg).
+
+```js
+const r = d.chart({
+  type: "likert", width: 1680,                   // Höhe ergibt sich aus der Zeilenzahl: r.height
+  steps: ["1 fully agree", "2", "3", "4", "5 not at all"],   // Legende; Stufe 1 ist die stärkste Zustimmung
+  labels: ["clear structure", "up-to-date content"],
+  counts: [[13, 4, 0, 2, 2], [12, 4, 1, 0, 4]],  // je Aussage die Anzahl je Stufe
+  states: [{}, { sort: "desc" }, { highlight: ["up-to-date content"] }],
+});
+el("fig-rating").innerHTML = d.svg(1680, r.height, r.svg());
+r.steps("fig-rating");
+```
+
+Zustände bei `likert`: `sort: "desc"` stellt die Aussagen mit der meisten Zustimmung nach oben (bei Gleichstand die mit dem kleineren Mittelwert), `"asc"` umgekehrt, `null` lässt die eingegebene Reihenfolge; `highlight: [labels]` lässt die übrigen Zeilen zurücktreten; `values: "none"` nimmt die Anzahlen aus den Segmenten. Eine Skala mit gerader Stufenzahl hat keine neutrale Mitte, die Linie liegt dann zwischen Zustimmung und Ablehnung. Bei `lang="de"` heißen die Spalten „Median“ und „Mittelwert · n“, Zahlen stehen mit Komma.
+
 Mehrere Reihen bekommen ihre Namen als farbige Wörter über der Fläche statt einer Legende mit Kästchen. `morph: "enrol"` gibt jedem Balken `data-morph="enrol-<label>"` für Magic Move auf die nächste Folie. Ohne `anim.js` zeichnet `c.svg(k)` jeden Zustand statisch, etwa für eine Abbildung auf einer Webseite.
 
 ## Animationen (anim.js)

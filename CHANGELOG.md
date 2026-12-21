@@ -13,6 +13,18 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+- **Bewertungsskalen in `d.chart()`: `type: "likert"`** (Nicolas, 16.12.2026, für die Lehrevaluation AAI). Je Aussage ein Balken, geteilt in die Antwortstufen, die neutrale Mitte auf einer gemeinsamen Linie, Zustimmung in zwei Stärken der Teilfarbe nach links, Ablehnung in Grautönen nach rechts, die Anzahl in jedem Segment, wo sie passt, und rechts Median, Mittelwert und n. Zustände wie bei den übrigen Diagrammen: `sort` nach Zustimmung, `highlight` für einzelne Zeilen je Aufbauschritt, die Zeilen wandern beim Sortieren an ihren Platz. API in `docs/api.md`, Beispiel im Teil „rating scales“ von `examples/charts/`. **Bestehende Decks:** nichts zu tun; wer Likert-Balken von Hand gezeichnet hat, kann auf `d.chart()` umstellen.
+
+- **Abschnittsfolien nach der Sprache beschriftet** (Meldungen der zentralen Stelle vom 09.12. und des HoCS-Agenten vom 15.12.2026). Über dem Titel einer erzeugten Abschnittsfolie steht bei `<html lang="de">` (aus `language = "de"` in der `style.toml`) „Teil N“ statt „part N“. **Bestehende Decks:** Deutsche Decks zeigen nach `tools/sync.py` von selbst „Teil N“; wo das bisher von Hand gefüllt oder im eigenen CSS überschrieben wurde, kann es weg.
+
+- **Magic Move: mehrzeiliger Text bleibt in seinen Zeilen** (Friday Lunch Meeting, 09.12.2026). Der Stellvertreter für den Text wird einmal so gesetzt wie das Element selbst, mit dessen Zeilenhöhe und Breite, und unterwegs nur noch skaliert. Er bricht deshalb nicht mehr um und springt am Anfang und Ende nicht mehr. **Bestehende Decks:** Umgehungen mit `line-height: 1.15` an beiden Elementen und `white-space: nowrap` je Zeile können weg.
+
+- **Magic Move: Schrift in Zeichnungen wird nicht mehr gestreckt** (Friday Lunch Meeting, 10.12.2026). Gleiten zwei `<g data-morph>` mit Kästen verschiedener Seitenverhältnisse ineinander, dehnen sich nur noch die Formen; jeder Text der Gruppe reist als eigener Stellvertreter von Mitte zu Mitte. Gruppen gleicher Form bewegen sich wie bisher. **Bestehende Decks:** nichts zu tun; gleich große Kästen als Umgehung sind nicht mehr nötig.
+
+- **`d.box(…, { rx: 0 })` ist eckig.** Bisher machte `rx || 8` aus der 0 wieder runde Ecken; nur `rounded: false` ging. **Bestehende Decks:** Ein Kasten mit `rx: 0` hat jetzt eckige Ecken, wie angegeben.
+
+- **`export.py`: kein Abbruch mehr beim Kontaktbogen** (Meldung des HoCS-Agenten vom 15.12.2026). Fehlt nach den Wiederholungen noch ein Folienbild, nimmt der Export es nach einer kurzen Pause einzeln noch einmal auf und hört sonst mit einer Meldung auf, welche Frames fehlen, statt mit `FileNotFoundError` mitten im Kontaktbogen. Der Selftest prüft den gemeldeten Ablauf (erst `--pdf`, dann `--sheet` in einen neuen Ordner) und Magic Move an `tests/deck/morph-check.html`.
+
 ## 0.20.0 (2026-12-16)
 
 - **Tab-Icon für jedes Deck** (Nicolas, 16.12.2026). stagekit setzt beim Laden ein Icon in den Browser-Tab, eine Folie in Hochschulblau `#009ee3`, unabhängig vom Theme, damit ein Deck zwischen vielen Tabs schnell zu finden ist. Das Icon steckt als SVG in `stagekit.js` und braucht keine eigene Datei. Bringt eine Seite schon ein eigenes `<link rel="icon">` mit, bleibt es stehen. **Bestehende Decks:** nichts zu tun; sie zeigen das Icon nach `tools/sync.py`, an Folien, PDF und Export ändert sich nichts.

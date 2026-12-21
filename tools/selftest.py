@@ -182,10 +182,22 @@ def export(tmp, update):
     if pngs:
         preview(out)
     overflow_bounds()
+    sheet_after_pdf(tmp)
     visual_helpers(tmp)
     layout_checks()
     review(tmp)
     return pngs + [midstate(out / "slides")]
+
+
+def sheet_after_pdf(tmp):
+    # reported 15.12.2026: a contact sheet right after a PDF-only export into a
+    # folder that did not exist yet failed with FileNotFoundError on slides/01.png
+    out = tmp / "sheet-after-pdf" / "nested" / "export"
+    rc_pdf, log_pdf = run(TOOLS / "export.py", DECK / "overflow.html", "--pdf", "--out", out)
+    rc, log = run(TOOLS / "export.py", DECK / "overflow.html", "--sheet", "--out", out)
+    check(rc_pdf == 0 and rc == 0 and (out / "sheet.png").exists() and "Traceback" not in log,
+          "Kontaktbogen nach reinem PDF-Export in neuen Ordner",
+          (log_pdf + log).strip()[-1000:] if rc_pdf or rc else "")
 
 
 def layout_checks():
@@ -200,6 +212,13 @@ def layout_checks():
             url = f"http://127.0.0.1:{port}/tests/deck/clippings-check.html{query}"
             dom = ex.rendered(ex.chrome(), url) or ""
             check("<title>Clippings passed</title>" in dom, "Clipping crops, highlights and steps" + query)
+        for query, name in [("slide=1", "Part label in the deck's language"),
+                            ("slide=3&morph-t=0", "Magic move keeps a quote's lines and lands without a jump"),
+                            ("slide=5&morph-t=0", "Magic move grows a drawn box without stretching its word")]:
+            dom = ex.rendered(ex.chrome(), f"http://127.0.0.1:{port}/tests/deck/morph-check.html?{query}") or ""
+            title = re.search(r"<title>([^<]*)</title>", dom)
+            ok = bool(title) and title.group(1) == "Morph passed"
+            check(ok, name, "" if ok else title.group(1) if title else "no browser result")
     finally:
         server.shutdown()
         server.server_close()

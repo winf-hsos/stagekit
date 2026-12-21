@@ -80,7 +80,7 @@
     // ausdruecklich fill: "none" setzen.
     const fill = o.fill || c.bg;
     const owner = text ? ' data-sk-box-label=""' : "";
-    let s = `<rect${owner} x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rounded === false ? 0 : (o.rx || 8)}" fill="${fill}" stroke="${border}" stroke-width="${o.width || 2}"${o.dashed ? ' stroke-dasharray="8 6"' : ""}/>`;
+    let s = `<rect${owner} x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rounded === false ? 0 : (o.rx ?? 8)}" fill="${fill}" stroke="${border}" stroke-width="${o.width || 2}"${o.dashed ? ' stroke-dasharray="8 6"' : ""}/>`;
     if (text) {
       // multi-line text is centred as a block: start above the middle by half the extra lines
       const size = o.size || 32, lh = o.lineHeight || 1.3, n = String(text).split("\n").length;
@@ -424,7 +424,8 @@
    *   el("fig").innerHTML = d.svg(1680, 620, c.svg());   // state 0
    *   c.steps("fig");                                    // with anim.js: state k is build-up step k
    *
-   * spec: type "bar" (columns) or "hbar" (rows, for long labels and rankings),
+   * spec: type "bar" (columns), "hbar" (rows, for long labels and rankings)
+   * or "likert" (rating scales, see likertChart below),
    * x, y, width, height (the area in drawing units), labels, series (or values
    * for a single series), min (default 0), max (default: a round number above
    * the largest value), unit (appended to value labels), decimals, pad
@@ -458,6 +459,7 @@
 
   function chart(spec) {
     const id = spec.id || "chart" + (++charts);
+    if (spec.type === "likert") return likertChart(spec, id);
     const horizontal = spec.type === "hbar";
     const X = spec.x || 0, Y = spec.y || 0, W = spec.width || 1680, H = spec.height || 600;
     const labels = spec.labels || [];
@@ -535,8 +537,7 @@
     const halo = (t, bg) => t.replace("<text ", `<text stroke="${bg}" stroke-width="10" stroke-linejoin="round" paint-order="stroke" `);
     function inner(value, el) {
       const c = C();
-      const scope = el ? getComputedStyle(el) : null;
-      c.accent = (spec.accent ? css("--" + spec.accent) : "") || (scope && scope.getPropertyValue("--part-color").trim()) || css("--part-color") || c.blue;
+      c.accent = chartAccent(spec, el);
       const k0 = Math.max(0, Math.min(states.length - 1, Math.floor(value))), k1 = Math.min(states.length - 1, k0 + 1);
       const p = Math.max(0, Math.min(1, value - k0));
       const A = layout(k0, c), B = k1 === k0 ? A : layout(k1, c);
@@ -608,11 +609,16 @@
       return `${grid}${bars}${axis}${ticks}${text}`;
     }
 
+    return charted(id, states.length, inner);
+  }
+
+  // what every chart type hands back: its states drawn statically or, with
+  // anim.js, one animation segment per state after the first
+  function charted(id, count, inner) {
     return {
-      id, states: states.length,
+      id, states: count,
       // the chart in state k (an SVG group for d.svg)
       svg: (k = 0) => `<g data-chart="${id}">${inner(k, null)}</g>`,
-      // with anim.js: one animation segment per state after the first
       steps(figure, o = {}) {
         if (!window.draw.anim) throw new Error("stagekit: d.chart().steps needs anim.js (load it after draw.js)");
         const a = window.draw.anim(figure, o);
@@ -620,10 +626,130 @@
           const g = document.querySelector(`#${figure} [data-chart="${id}"]`);
           if (g) g.innerHTML = inner(v, g);
         });
-        for (let k = 1; k < states.length; k++) a.step(a.value(id, k, { dur: o.dur || 900 }));
+        for (let k = 1; k < count; k++) a.step(a.value(id, k, { dur: o.dur || 900 }));
         return a;
       },
     };
+  }
+  const chartAccent = (spec, el) => {
+    const scope = el ? getComputedStyle(el) : null;
+    return (spec.accent ? css("--" + spec.accent) : "") || (scope && scope.getPropertyValue("--part-color").trim()) || css("--part-color") || C().blue;
+  };
+
+  /* type "likert": rating scales as diverging stacked bars (Nicolas, 16.12.2026,
+   * for the course evaluation). One row per statement, split into the answer
+   * steps of the scale; the middle step sits centred on a common line, the
+   * agreeing steps run to the left in two strengths of the accent, the others
+   * to the right in greys. Each segment carries its count where it fits, and a
+   * column on the right gives median, mean and n.
+   *
+   *   d.chart({ type: "likert", width: 1680, steps: ["1 fully agree", "2", "3", "4", "5 not at all"],
+   *     labels: ["clear structure", "up-to-date content"], counts: [[13, 4, 0, 2, 2], [12, 4, 1, 0, 4]],
+   *     states: [{}, { sort: "desc" }, { highlight: ["clear structure"] }] });
+   *
+   * spec: labels, counts (per label the number of answers per step, step 1
+   * first; step 1 is the strongest agreement), steps (names for the legend,
+   * default "1" … "n"), height (default from the number of rows), x, y, pad,
+   * accent, stats (false: no median column).
+   * state: sort ("desc": most agreement first, ties by the lower mean; "asc";
+   * null: as given), highlight (labels; the other rows step back),
+   * values ("all" or "none": the counts in the segments). */
+  function likertChart(spec, id) {
+    const X = spec.x || 0, Y = spec.y || 0, W = spec.width || 1680, S = 32, T = 20;
+    const labels = spec.labels || [], counts = spec.counts || [];
+    const n = (counts[0] || []).length || 5, half = Math.floor(n / 2), odd = n % 2 === 1;
+    const sum = (a) => a.reduce((s, v) => s + v, 0);
+    const rows = labels.map((label, i) => {
+      const cs = counts[i] || [], total = sum(cs) || 1, p = cs.map((v) => v / total);
+      const at = (q) => { let s = 0; for (let k = 0; k < n; k++) { s += cs[k] || 0; if (s >= q) return k + 1; } return n; };
+      return { label, cs, total, p, mean: sum(cs.map((v, k) => v * (k + 1))) / total,
+        median: total % 2 ? at((total + 1) / 2) : (at(total / 2) + at(total / 2 + 1)) / 2, agree: sum(p.slice(0, half)) };
+    });
+    // the share left and right of the middle line, half of the neutral step on each side
+    const leftOf = (r) => sum(r.p.slice(0, half)) + (odd ? r.p[half] / 2 : 0);
+    const rightOf = (r) => 1 - leftOf(r);
+    const stats = spec.stats !== false;
+    const pad = Object.assign({ left: Math.max(0, ...labels.map((l) => textWidth(l, S))) + 32, right: stats ? 300 : 20, top: 90, bottom: 10 }, spec.pad || {});
+    const H = spec.height || pad.top + rows.length * 64 + pad.bottom;
+    const pitch = (H - pad.top - pad.bottom) / Math.max(1, rows.length), bar = Math.min(56, pitch * 0.68);
+    const P = { x0: X + pad.left, x1: X + W - pad.right, y0: Y + pad.top };
+    const maxL = Math.max(0, ...rows.map(leftOf)), maxR = Math.max(0, ...rows.map(rightOf));
+    const unit = (P.x1 - P.x0) / ((maxL + maxR) || 1), centre = P.x0 + maxL * unit;
+    const lang = document.documentElement.lang || "en", de = lang.slice(0, 2).toLowerCase() === "de";
+    const fmtMedian = (v) => numberFormat(1).format(v);
+    const fmtMean = (v) => new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+    const names = spec.steps || Array.from({ length: n }, (_, k) => String(k + 1));
+    const states = [];
+    (spec.states && spec.states.length ? spec.states : [{}]).forEach((st, k) => {
+      states.push(Object.assign({ highlight: [], sort: null, values: "all" }, k ? states[k - 1] : {}, st));
+    });
+
+    function layout(k, c) {
+      const st = states[k], items = new Map();
+      const order = rows.map((r, i) => i);
+      if (st.sort) order.sort((a, b) => (st.sort === "asc" ? -1 : 1) * (rows[b].agree - rows[a].agree || rows[a].mean - rows[b].mean));
+      order.forEach((i, pos) => {
+        const marked = st.highlight.includes(rows[i].label);
+        items.set(i, { c: P.y0 + pitch * (pos + 0.5), op: st.highlight.length && !marked ? 0.3 : 1,
+          color: st.highlight.length && marked ? c.white : c.light, counts: st.values === "none" ? 0 : 1 });
+      });
+      return items;
+    }
+
+    const lerp = (a, b, p) => a + (b - a) * p;
+    const r2 = (v) => +v.toFixed(2);
+    const ink = (fill, c) => {
+      const lum = (col) => { const [r, g, b] = rgbOf(col); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      return Math.abs(lum(fill) - lum(c.white)) > Math.abs(lum(fill) - lum(c.bg)) ? c.white : c.bg;
+    };
+    function inner(value, el) {
+      const c = C();
+      c.accent = chartAccent(spec, el);
+      // step colours: the agreeing steps in the accent, the strongest full, the
+      // middle one neutral, the rest in greys from dark to light
+      const disagree = n - half - (odd ? 1 : 0);
+      const fills = Array.from({ length: n }, (_, k) => k < half ? mixRgb(c.accent, c.bg, half > 1 ? 0.45 * k / (half - 1) : 0)
+        : odd && k === half ? c.dark : mixRgb(c.gray, c.light, disagree > 1 ? (k - n + disagree) / (disagree - 1) : 0));
+      const k0 = Math.max(0, Math.min(states.length - 1, Math.floor(value))), k1 = Math.min(states.length - 1, k0 + 1);
+      const p = Math.max(0, Math.min(1, value - k0));
+      const A = layout(k0, c), B = k1 === k0 ? A : layout(k1, c);
+
+      let x = P.x0, legend = "";
+      names.forEach((name, k) => {
+        legend += box(x, Y + 14, 24, 24, "", { fill: fills[k], border: null, rx: 3 }) +
+          label(x + 36, 0, name, { size: T, color: c.gray, centerY: Y + 26 });
+        x += 36 + textWidth(name, T) + 40;
+      });
+      const heads = stats ? label(P.x1 + 90, 0, de ? "Median" : "median", { size: T, color: c.gray, anchor: "middle", centerY: Y + 26 }) +
+        label(P.x1 + 220, 0, de ? "Mittelwert · n" : "mean · n", { size: T, color: c.gray, anchor: "middle", centerY: Y + 26 }) : "";
+      // the neutral middle, behind the bars, so it shows between the rows and never crosses a count
+      const last = P.y0 + pitch * (rows.length - 0.5) + bar / 2;
+      const mid = `<line x1="${r2(centre)}" y1="${P.y0 + pitch / 2 - bar / 2 - 12}" x2="${r2(centre)}" y2="${r2(last + 12)}" stroke="${c.gray}" stroke-width="2"/>`;
+
+      const body = rows.map((r, i) => {
+        const a = A.get(i), b = B.get(i);
+        const cy = lerp(a.c, b.c, p), op = lerp(a.op, b.op, p), shown = lerp(a.counts, b.counts, p);
+        // a row that changes place gets thinner on the way, so two rows crossing do not pile up
+        const h = Math.abs(a.c - b.c) > 1 ? bar * (1 - 0.45 * Math.sin(Math.PI * p)) : bar;
+        let x = centre - leftOf(r) * unit, segs = "";
+        r.p.forEach((share, k) => {
+          const w = share * unit;
+          if (w > 0) segs += `<rect x="${r2(x)}" y="${r2(cy - h / 2)}" width="${r2(w)}" height="${r2(h)}" fill="${fills[k]}"/>`;
+          // the count inside its segment where it fits (two digits at size 20 need about 30)
+          if (w >= 34 && shown > 0.01) segs += `<g${shown < 0.999 ? ` opacity="${r2(shown)}"` : ""}>` +
+            label(r2(x + w / 2), 0, String(r.cs[k]), { size: T, color: ink(fills[k], c), anchor: "middle", centerY: r2(cy) }) + "</g>";
+          x += w;
+        });
+        return `<g${op < 0.999 ? ` opacity="${r2(op)}"` : ""}>` +
+          label(P.x0 - 20, 0, r.label, { size: S, color: p < 0.5 ? a.color : b.color, anchor: "end", centerY: r2(cy) }) + segs +
+          (stats ? label(P.x1 + 90, 0, fmtMedian(r.median), { size: S, color: c.white, anchor: "middle", centerY: r2(cy) }) +
+            label(P.x1 + 220, 0, `${fmtMean(r.mean)} · ${r.total}`, { size: T, color: c.gray, anchor: "middle", centerY: r2(cy) }) : "") + "</g>";
+      }).join("");
+      return legend + heads + mid + body;
+    }
+
+    // the height it was laid out for, so the deck can size its d.svg to it
+    return Object.assign(charted(id, states.length, inner), { height: Y + H });
   }
 
   /* color(name) liest eine benannte Zusatzfarbe des Themes, etwa "families-transfer"

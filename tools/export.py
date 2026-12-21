@@ -49,6 +49,7 @@ import subprocess
 import sys
 import threading
 import tempfile
+import time
 import urllib.request
 from urllib.parse import quote, unquote, urlencode, urljoin, urlsplit
 
@@ -583,7 +584,7 @@ def export_deck(a, deck, out, url):
     if a.png or a.sheet or (a.pdf and not vektor):
         # ein PNG je Frame, aufgenommen wie im Vortrag (Hooks laufen mit)
         sl = out / "slides"
-        sl.mkdir(exist_ok=True)
+        sl.mkdir(parents=True, exist_ok=True)
         aufnehmen = lambda f: run(ch, ["--window-size=1920,1080", f"--screenshot={sl / f'{f:02d}.png'}", f"{url}?slide={f}"])  # noqa: E731
         parallel(aufnehmen, numbers)
         # Misslungene Aufnahmen einzeln nachholen. Zwei Arten:
@@ -620,6 +621,20 @@ def export_deck(a, deck, out, url):
             for f in kaputt:
                 aufnehmen(f)
         rest = {f: e for f in numbers if (e := fehler(f))}
+        # A frame Chrome did not write at all (seen on OneDrive folders right
+        # after another export): once more, one at a time, after a pause.
+        if any(e == "fehlt" for e in rest.values()):
+            time.sleep(2)
+            for f in [f for f, e in rest.items() if e == "fehlt"]:
+                sl.mkdir(parents=True, exist_ok=True)
+                aufnehmen(f)
+            rest = {f: e for f in numbers if (e := fehler(f))}
+        missing = sorted(f for f, e in rest.items() if e == "fehlt")
+        if missing:
+            # without these PNGs neither the contact sheet nor the raster PDF
+            # can be built: stop with a message instead of a traceback
+            raise SystemExit(f"Chrome wrote no PNG for frame(s) {missing} in {sl}; "
+                             f"run the export again.")
         if rest:
             print(f"  WARNUNG: frames weiterhin fehlerhaft: {rest} "
                   f"(pixel (5,5) weiss statt --bg {bg})")

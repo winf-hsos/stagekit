@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><title>Morph checks</title>
+<link rel="stylesheet" href="../../themes/default.css">
+<link rel="stylesheet" href="../../stagekit.css">
+<!-- Checked by tools/selftest.py, three loads:
+     ?slide=1          the part slide is labelled in the deck's language (lang="de": "Teil 1")
+     ?slide=3&morph-t  a quote of two lines glides from 48 px (line height 1.35) to 32 px (1.3):
+                       two lines all the way, no jump at either end (reported 09.12.2026)
+     ?slide=5&morph-t  a drawn box of 260 x 100 grows to 320 x 140: its word travels as a
+                       stand-in and is never stretched (reported 10.12.2026) -->
+<div class="deck" data-parts='["Eins"]'>
+  <section class="slide part" data-part="Eins"></section>
+  <section class="slide">
+    <blockquote id="q-from" data-morph="quote" style="font-size: 48px; line-height: 1.35; margin: 300px 0 0 200px">A computer would deserve<br>to be called intelligent</blockquote>
+  </section>
+  <section class="slide">
+    <blockquote id="q-to" data-morph="quote" style="font-size: 32px; line-height: 1.3; margin: 600px 0 0 900px">A computer would deserve<br>to be called intelligent</blockquote>
+  </section>
+  <section class="slide">
+    <svg viewBox="0 0 1920 1080" style="position: absolute; inset: 0; width: 100%; height: 100%">
+      <g data-morph="agent"><rect x="300" y="400" width="260" height="100" rx="8" fill="none" stroke="#888" stroke-width="2"/>
+        <text id="t-from" x="430" y="461" text-anchor="middle" font-size="32" fill="#ccc">agent</text></g>
+    </svg>
+  </section>
+  <section class="slide">
+    <svg viewBox="0 0 1920 1080" style="position: absolute; inset: 0; width: 100%; height: 100%">
+      <g data-morph="agent"><rect x="1100" y="500" width="320" height="140" rx="8" fill="none" stroke="#888" stroke-width="2"/>
+        <text id="t-to" x="1260" y="581" text-anchor="middle" font-size="32" fill="#ccc">agent</text></g>
+    </svg>
+  </section>
+</div>
+<script src="../../stagekit.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const slide = params.get("slide");
+  const near = (a, b, tolerance) => Math.abs(a - b) <= tolerance;
+  const box = (e) => {
+    if (e instanceof SVGElement) return e.getBoundingClientRect();
+    const range = document.createRange(); range.selectNodeContents(e); return range.getBoundingClientRect();
+  };
+  const same = (g, e) => {
+    const a = g.getBoundingClientRect(), b = box(e), k = e.closest(".slide").getBoundingClientRect().width / 1920;
+    return near(a.left + a.width / 2, b.left + b.width / 2, 3 * k) && near(a.top + a.height / 2, b.top + b.height / 2, 3 * k) &&
+      near(a.width, b.width, Math.max(3 * k, 0.03 * b.width));
+  };
+  function verify() {
+    const fail = (why) => { document.title = "Morph failed: " + why; };
+    if (slide === "1") {
+      const label = document.querySelector(".part-n");
+      return label && label.textContent.replace(/\s/g, " ") === "Teil 1" ? (document.title = "Morph passed") : fail("part label " + (label && label.textContent));
+    }
+    const ghost = document.querySelector(".morph-text");
+    if (!ghost) return fail("no text stand-in");
+    const from = document.getElementById(slide === "3" ? "q-from" : "t-from");
+    const to = document.getElementById(slide === "3" ? "q-to" : "t-to");
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      window.stagekit.morph.seek(t);
+      if (slide === "3") {
+        const lines = Math.round(ghost.offsetHeight / parseFloat(getComputedStyle(ghost).lineHeight));
+        if (lines !== 2) return fail(`quote in ${lines} lines at ${t}`);
+      }
+      const where = (e) => { const r = e instanceof Element && !(e instanceof SVGElement) && e !== ghost ? box(e) : e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(","); };
+      if (t === 0 && !same(ghost, from)) return fail(`jump at the start (${where(ghost)} vs ${where(from)})`);
+      if (t === 1 && !same(ghost, to)) return fail(`jump at the end (${where(ghost)} vs ${where(to)})`);
+    }
+    if (slide === "5") {
+      if (getComputedStyle(to).visibility !== "hidden") return fail("drawn text not hidden behind its stand-in");
+      // the stand-in is scaled evenly: its shape on screen is its own shape
+      const r = ghost.getBoundingClientRect();
+      const plain = ghost.offsetWidth / ghost.offsetHeight;
+      if (!near(r.width / r.height / plain, 1, 0.05)) return fail("stand-in stretched");
+    }
+    document.title = "Morph passed";
+  }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(verify, 50));
+</script>

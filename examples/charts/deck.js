@@ -35,4 +35,20 @@
   });
   el("fig-ratio").innerHTML = d.svg(1680, 760, ratio.svg());
   ratio.steps("fig-ratio");
+
+  // rating scale: diverging stacked bars, sorted, then the weak statements
+  const rating = d.chart({
+    type: "likert", width: 1680,
+    steps: ["1 fully agree", "2", "3", "4", "5 not at all"],
+    labels: ["clear structure", "up-to-date content", "linked to other courses", "prompts for own work",
+             "questions are answered", "career fields get clearer"],
+    counts: [[13, 4, 0, 2, 2], [12, 4, 1, 0, 4], [3, 4, 12, 1, 0], [5, 8, 2, 4, 1], [15, 2, 0, 1, 3], [2, 8, 3, 3, 3]],
+    states: [
+      {},
+      { sort: "desc" },                                                            // step 1: most agreement first
+      { highlight: ["linked to other courses", "career fields get clearer"] },     // step 2: the weak ones
+    ],
+  });
+  el("fig-rating").innerHTML = d.svg(1680, rating.height, rating.svg());
+  rating.steps("fig-rating");
 })();

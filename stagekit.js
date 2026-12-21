@@ -78,11 +78,14 @@
     // each item knows its part, so a click can jump there (further down)
     $$(".agenda-item", agenda).forEach((item, i) => { item.dataset.part = parts[i]; });
   }
+  // the word above a part's number follows the deck's language (<html lang>,
+  // set from style.toml by new_deck.py); English for any language not listed
+  const partWord = { de: "Teil" }[(document.documentElement.lang || "en").slice(0, 2).toLowerCase()] || "part";
   $$(".slide.part", deck).forEach((s) => {
     if (!bare(s)) return;
     const name = s.dataset.part;
     const n = parts.indexOf(name) + 1;
-    s.insertAdjacentHTML("afterbegin", `<div class="content"><div class="part-n">${n ? "part " + n : ""}</div><div class="part-text">${name}</div>${s.dataset.subtitle ? `<div class="part-sub">${s.dataset.subtitle}</div>` : ""}</div>`);
+    s.insertAdjacentHTML("afterbegin", `<div class="content"><div class="part-n">${n ? partWord + " " + n : ""}</div><div class="part-text">${name}</div>${s.dataset.subtitle ? `<div class="part-sub">${s.dataset.subtitle}</div>` : ""}</div>`);
   });
 
   /* --- signature layouts ----------------------------------------------------------
@@ -793,31 +796,60 @@
       if (a !== b) run.anims.push(g.animate(a ? [{ opacity: 1 }, { opacity: 0, offset: 0.55 }, { opacity: 0 }]
                                               : [{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }], { duration: DUR, easing: "linear", fill: "both" }));
     }
-    // the text of an element and where it stands, in slide pixels
-    function text(slide, e, l) {
+    // the text of an element and where it stands, in slide pixels; t is the
+    // text node itself (an HTML element, or a <text> of a drawing)
+    function text(slide, e, l, t = l.svg ? $("text", e) : e) {
       const sr = slide.getBoundingClientRect(), k = sr.width / W;
-      const t = l.svg ? $("text", e) : e;
       if (!t) return null;
+      const svg = t instanceof SVGElement;
       let r;
-      if (l.svg) r = t.getBoundingClientRect();
+      if (svg) r = t.getBoundingClientRect();
       else { const range = document.createRange(); range.selectNodeContents(t); r = range.getBoundingClientRect(); }
       if (!r.width) return null;
       const cs = getComputedStyle(t);
-      const lines = l.svg ? Math.max(1, $$("tspan", t).length) : Math.round(r.height / (l.font * 1.15)) || 1;
-      return { e: t, svg: l.svg, cx: (r.left - sr.left + r.width / 2) / k, cy: (r.top - sr.top + r.height / 2) / k, w: r.width / k,
-        font: l.font, color: l.color, lines, cs, words: t.textContent.replace(/\s+/g, " ").trim() };
+      let font = l.font, color = l.color, lines, lh;
+      if (svg) {
+        const ctm = t.getScreenCTM(), s = ctm ? Math.hypot(ctm.a, ctm.b) / k : 1;
+        font = parseFloat(cs.fontSize) * s; color = paint(cs.fill);
+        lines = Math.max(1, $$("tspan", t).length);
+        lh = lines > 1 ? r.height / k / lines : font * 1.3;
+      } else {
+        // the element's own line height, so the stand-in breaks and spaces its
+        // lines exactly as the element does ("normal" is about 1.2 of the font)
+        lh = parseFloat(cs.lineHeight) || font * 1.2;
+        lines = Math.round(r.height / k / lh) || 1;
+      }
+      return { e: t, svg, cx: (r.left - sr.left + r.width / 2) / k, cy: (r.top - sr.top + r.height / 2) / k, w: r.width / k,
+        font, color, lines, lh, cs, words: t.textContent.replace(/\s+/g, " ").trim() };
     }
-    const textKey = (t, w) => ({ left: t.cx + "px", top: t.cy + "px", fontSize: t.font + "px", color: t.color, ...(w ? { width: t.w + "px" } : {}) });
+    // The stand-in is laid out once, as its own text (size, line height, width,
+    // so the same line breaks), and only scaled on the way: a text whose width
+    // and size were interpolated separately broke into another number of lines
+    // half-way and jumped at both ends (Friday Lunch Meeting, 09.12.2026).
+    const textKey = (t, own) => ({ left: t.cx + "px", top: t.cy + "px", color: t.color,
+      transform: `translate(-50%, -50%) scale(${+(t.font / own.font).toFixed(5)})` });
     function textGhost(on, own, a, b, fade) {
       const multi = own.lines > 1 && !own.svg;
-      const g = add(on, "morph-text", { transform: "translate(-50%, -50%)", zIndex: "21", lineHeight: "1.15",
+      const g = add(on, "morph-text", { transform: "translate(-50%, -50%)", zIndex: "21",
+        fontSize: own.font + "px", lineHeight: own.lh + "px", transformOrigin: "50% 50%",
         fontFamily: own.cs.fontFamily, fontWeight: own.cs.fontWeight, fontStyle: own.cs.fontStyle,
         letterSpacing: own.cs.letterSpacing, textTransform: own.cs.textTransform,
+        // one pixel of room, so rounding never pushes the last word of a line down
+        ...(multi ? { width: own.w + 1 + "px" } : {}),
         whiteSpace: multi ? "normal" : "pre", textAlign: own.svg ? "center" : own.cs.textAlign });
       if (own.svg) g.textContent = $$("tspan", own.e).length ? $$("tspan", own.e).map((s) => s.textContent).join("\n") : own.e.textContent;
       else { g.innerHTML = own.e.innerHTML; $$("[id]", g).forEach((n) => n.removeAttribute("id")); }
-      run.anims.push(g.animate([textKey(a, multi), textKey(b, multi)], { duration: DUR, easing: EASE, fill: "both" }));
+      run.anims.push(g.animate([textKey(a, own), textKey(b, own)], { duration: DUR, easing: EASE, fill: "both" }));
       if (fade) run.anims.push(g.animate(fade, { duration: DUR, easing: "linear", fill: "both" }));
+    }
+    // stand-ins for the texts of two linked elements: one that travels when the
+    // words stay the same, otherwise the old words leave before the new ones come
+    function textGhosts(on, from_, to_, fadeOut, fadeIn) {
+      if (from_ && to_ && from_.words === to_.words && from_.svg === to_.svg) textGhost(on, to_, from_, to_, null);
+      else {
+        if (from_) textGhost(on, from_, from_, to_ || from_, fadeOut);
+        if (to_) textGhost(on, to_, from_ || to_, to_, fadeIn);
+      }
     }
 
     // the transform, in the parent's coordinates, that lays a group's own box onto another box
@@ -886,7 +918,6 @@
 
       pairs.forEach(([o, n]) => {
         const lo = look(from, o), ln = look(to, n);
-        // two groups of drawings: the group itself moves, as in anim.js
         // two groups of drawings: the group itself moves, as in anim.js. One
         // that overtakes others on a row goes over the top when it moves right
         // and underneath when it moves left, as in the sorting example
@@ -897,17 +928,23 @@
             const ctm = n.parentNode.getScreenCTM(), k = to.getBoundingClientRect().width / W;
             arc = (dx > 0 ? -1 : 1) * ln.h * 1.2 * (ctm ? k / ctm.d : 1);
           }
+          // Boxes of another shape stretch the group unevenly, and its words
+          // with it (260 x 100 onto 320 x 140, Friday Lunch Meeting, 10.12.2026):
+          // then only the shapes stretch, and each text travels as a stand-in
+          const stretched = Math.abs((lo.w / lo.h) / (ln.w / ln.h) - 1) > 0.02;
+          if (stretched) {
+            const fromTexts = $$("text", o), toTexts = $$("text", n);
+            for (let i = 0; i < Math.max(fromTexts.length, toTexts.length); i++) {
+              textGhosts(to, fromTexts[i] && text(from, o, lo, fromTexts[i]), toTexts[i] && text(to, n, ln, toTexts[i]), fadeOut, fadeIn);
+            }
+            toTexts.forEach(hide);
+          }
           hide(o); tween(n, mapping(to, n, ln, lo), ID, null, arc);
           return;
         }
         // otherwise stand-ins for frame and text take over both elements
-        const to_ = text(to, n, ln), from_ = text(from, o, lo);
         frameGhost(to, lo, ln);
-        if (from_ && to_ && from_.words === to_.words && !from_.svg && !to_.svg) textGhost(to, to_, from_, to_, null);
-        else {
-          if (from_) textGhost(to, from_, from_, to_ || from_, fadeOut);
-          if (to_) textGhost(to, to_, from_ || to_, to_, fadeIn);
-        }
+        textGhosts(to, text(from, o, lo), text(to, n, ln), fadeOut, fadeIn);
         hide(o); hide(n);
       });
 
