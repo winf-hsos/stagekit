@@ -539,9 +539,32 @@ def main():
         srv.server_close()
 
 
+def require_framework(deck):
+    """Stop with the reason when the deck cannot load stagekit.
+
+    Without it every later check only says "no result" once per frame. The
+    usual case is a deck source whose framework copy a site build adds later.
+    """
+    if not deck.is_file():
+        raise SystemExit(f"Deck nicht gefunden: {deck}")
+    html = re.sub(r"<!--.*?-->", "", deck.read_text(encoding="utf-8", errors="ignore"), flags=re.S)
+    refs = re.findall(r'(?:src|href)="([^"]*?(?:stagekit\.js|stagekit\.css|draw\.js|anim\.js))(?:\?[^"]*)?"', html)
+    if not any(ref.endswith("stagekit.js") for ref in refs):
+        raise SystemExit(f"{deck.name} lädt kein stagekit.js; ist das ein stagekit-Deck?")
+    missing = [ref for ref in refs if "://" not in ref and not (deck.parent / unquote(ref)).is_file()]
+    if missing:
+        folder = (deck.parent / unquote(missing[0])).resolve().parent
+        raise SystemExit(
+            f"{deck.name} findet das Framework nicht: {', '.join(pathlib.PurePosixPath(m).name for m in missing)} "
+            f"fehlt in {folder}\n"
+            f"  - Deck aus einem Projekt mit eigener Kopie: python {pathlib.Path(__file__).with_name('sync.py')} \"{folder}\"\n"
+            f"  - Quelle einer Website, die die Kopie erst beim Bauen dazulegt: das gebaute Deck angeben (etwa unter dist/)")
+
+
 def deck_server(deck):
     """A server on the common ancestor of deck and stagekit, so relative paths
     resolve; returns the server and the deck's address."""
+    require_framework(deck)
     root = pathlib.Path(deck.anchor)
     for parent in deck.parents:
         if (parent / "stagekit.css").exists() or any((p / "stagekit.css").exists() for p in parent.iterdir() if p.is_dir()):

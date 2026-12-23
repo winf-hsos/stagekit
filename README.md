@@ -38,6 +38,7 @@ What it adds to a plain HTML page:
 | `tools/image.py` | generates images through the OpenAI API (gpt-image-2.5-flare, optionally sunburst) for photo slides; needs `OPENAI_API_KEY` |
 | `tools/icon.py` | finds Bootstrap Icons (`--search`) and prints them as `<svg>` for HTML or as paths for `draw.icon()` (`--js`); version pinned, cache in `tools/.icons/` |
 | `tools/r/theme_stagekit.R` | ggplot2 theme for figures on stagekit slides |
+| `tools/copies.py` | lists every copy of the framework below the given folders: version, up to date or behind, number of decks, local edits |
 | `tools/selftest.py` | self-test: syntax, tools, export of `tests/deck/selftest.html` with step and font checks, frames compared with `tests/reference/<platform>/` |
 | `tools/release.py` | turns the unreleased part of `CHANGELOG.md` into a version with tag |
 | `SKILL.md` | the workflow for agents (German), with `docs/design-rules.md`, `docs/api.md` and `docs/website.md` for reference |

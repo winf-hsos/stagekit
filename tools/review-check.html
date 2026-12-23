@@ -36,6 +36,8 @@ function visibleText(slide) {
 function layout(slide) {
   const c = slide.classList;
   for (const kind of ["title", "agenda", "part", "poll", "number", "quote", "timeline", "fullbleed", "compare", "checklist", "trace", "readings", "clippings"]) if (c.contains(kind)) return kind;
+  if (slide.querySelector(".pictures")) return "pictures";
+  if (slide.querySelector("dl.terms")) return "terms";
   if (slide.querySelector("img.photo, .photo-text")) return "photo";
   if (slide.querySelector(".code:not(.figcode)")) return "code";
   if (slide.querySelector(".embed iframe")) return "embed";
@@ -71,6 +73,55 @@ function terms(slide) {
   return Array.from(found);
 }
 
+// pictures a screen reader cannot tell anything about. An empty alt or data-alt
+// is a statement of its own ("decoration") and counts as described.
+function undescribed(slide) {
+  const found = [];
+  slide.querySelectorAll(".figure").forEach((f) => {
+    // an empty .figure is a drawing too: data-on-show fills it when its slide is entered
+    if ((f.querySelector("svg, canvas") || !f.querySelector("img, iframe")) && !f.hasAttribute("data-alt") && !f.hasAttribute("aria-label")
+        && !f.querySelector(":scope > svg[aria-label], :scope > svg[role=img], :scope > svg[aria-hidden=true]")) found.push("drawing");
+  });
+  // the clippings layout has its own warning
+  slide.querySelectorAll("img").forEach((i) => { if (!i.hasAttribute("alt") && !i.closest(".clipping-paper, .poll-side")) found.push("image"); });
+  slide.querySelectorAll("iframe").forEach((f) => { if (!f.title.trim()) found.push("embed"); });
+  return found;
+}
+
+// design rules that can be measured (docs/design-rules.md, "Was die Werkzeuge prüfen")
+function rules(slide) {
+  const win = iframe.contentWindow;
+  const short = (s) => (s.length > 60 ? s.slice(0, 57) + "…" : s);
+  const shown = [...slide.querySelectorAll(".statement, .punch, .title-text, .subtitle-text, .part-sub, .photo-text, .number-text")];
+  // two or more sentences in a row, none longer than five words
+  const staccato = shown.map(textOf).filter((t) => {
+    const parts = t.split(/[.!?]+(?:\s+|$)/).filter((p) => p.trim());
+    return parts.length > 1 && parts.every((p) => words(p) <= 5);
+  }).map(short);
+  // an address that is plain text cannot be clicked in a shared deck
+  const plain = [];
+  const walker = slide.ownerDocument.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    if (n.parentElement.closest("a, svg, .notes, .code, code, pre, .mono, script, style, .poll-side")) continue;
+    const m = n.data.match(/\b(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|de|io|dev|edu)\/[\w/-]+/i);
+    if (m) plain.push(short(m[0]));
+  }
+  const italic = [...slide.querySelectorAll("em, i, cite, dfn")].filter((e) => !e.closest(".notes")
+    && textOf(e) && win.getComputedStyle(e).fontStyle === "italic").map((e) => short(textOf(e)));
+  // R code: a new line after every pipe
+  const pipes = [...slide.querySelectorAll(".code")].filter((c) =>
+    [...(c.children.length && [...c.children].every((e) => e.tagName === "DIV") ? c.children : [c])]
+      .some((line) => /\|>[^\S\n]*[^\s#]/.test(line.textContent))).length;
+  const quote = slide.querySelector("blockquote");
+  return { staccato, plain, italic, pipes,
+    punch: !!slide.querySelector(":scope > .punch") && !slide.classList.contains("has-punch"),
+    longOptions: [...slide.querySelectorAll(".poll-opts .label")].map(textOf).filter((t) => t.length > 26).map(short),
+    events: slide.querySelectorAll("ol.events > li").length,
+    quoteWords: quote ? words(textOf(quote)) : 0,
+    pictures: slide.querySelectorAll(".pictures > figure").length,
+    pngPhotos: [...slide.querySelectorAll("img.photo")].map((i) => i.getAttribute("src") || "").filter((s) => /\.png(\?|$)/i.test(s)) };
+}
+
 function report() {
   const win = iframe.contentWindow, doc = iframe.contentDocument;
   const slides = (win.stagekit && win.stagekit.slides) || Array.from(doc.querySelectorAll(".slide"));
@@ -89,6 +140,7 @@ function report() {
       invalidClipping: !!s.querySelector(".invalid-clipping"),
       missingAlt: [...s.querySelectorAll(".clipping-paper > :is(img, svg)")].some((image) =>
         !(image.getAttribute("alt") || image.getAttribute("aria-label") || "").trim()),
+      undescribed: undescribed(s), rules: rules(s),
       checks: s.querySelectorAll("ul.checks > li").length,
       // opposites (pros and cons, do and don't) in one list instead of two side by side
       mixed: [...s.querySelectorAll("ul.checks")].some((ul) =>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review check</title>
+<!-- Every slide up to "clean" breaks one measurable rule on purpose;
+     tools/selftest.py expects exactly these warnings from tools/review.py. -->
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="../../stagekit.css">
+<style>.off-palette { color: #123456; }</style>
+</head>
+<body>
+<div class="deck" data-title="review check">
+  <section class="slide"><h2>undescribed drawing</h2><div class="figure"><svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg></div>
+    <aside class="notes">a note</aside></section>
+  <section class="slide"><h2>undescribed image</h2><div class="content"><img src="data:," width="10"></div>
+    <aside class="notes">a note</aside></section>
+  <section class="slide"><h2>staccato</h2><div class="content"><div class="statement">a chatbot talks. an agent acts.</div></div>
+    <aside class="notes">a note</aside></section>
+  <section class="slide"><h2>time reference</h2><div class="content"><div class="statement">bits travel as light through the room</div></div>
+    <aside class="notes">We come back to this next week.</aside></section>
+  <section class="slide"><h2>pipe</h2><div class="content"><div class="code">survey |> count(city)</div></div>
+    <aside class="notes">a note</aside></section>
+  <section class="slide"><h2>plain address</h2><div class="content"><div class="statement">the code is on github.com/winf-hsos/stagekit</div></div>
+    <aside class="notes">a note</aside></section>
+  <section class="slide"><h2>italics</h2><div class="content"><div class="statement">this word is <em>slanted</em> on the slide</div></div>
+    <aside class="notes">a note</aside></section>
+  <section class="slide"><h2>punchline</h2><div class="punch">a sentence at the bottom that carries the slide</div>
+    <aside class="notes">a note</aside></section>
+  <section class="slide"><h2>drawing written on entry</h2><div class="figure" id="late"></div>
+    <aside class="notes">a note</aside></section>
+  <section class="slide timeline"><h2>timeline</h2><ol class="events"><li data-date="1">a</li><li data-date="2">b</li><li data-date="3">c</li>
+    <li data-date="4">d</li><li data-date="5">e</li><li data-date="6">f</li><li data-date="7">g</li><li data-date="8">h</li></ol>
+    <aside class="notes">a note</aside></section>
+
+  <section class="slide"><h2>clean</h2><div class="figure" data-alt="A line from left to right"><svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg></div>
+    <aside class="notes">Nothing to complain about: the pipe below ends its line and the address is a link.</aside></section>
+  <section class="slide"><h2>clean as well</h2><div class="content"><div class="code">survey |>
+  count(city)</div><div class="sidenote">see <a href="https://github.com/winf-hsos/stagekit">github.com/winf-hsos/stagekit</a> for the source. It is short.</div></div>
+    <aside class="notes">a note</aside></section>
+  <section class="slide"><h2>decoration</h2><div class="figure" data-alt=""><svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg></div>
+    <aside class="notes">a note</aside></section>
+</div>
+<script src="../../draw.js"></script>
+<script src="../../stagekit.js"></script>
+</body>
+</html>

@@ -10,7 +10,7 @@ die Vorlage der `style.toml`. Beim Schreiben von HTML und `deck.js` daneben offe
 <div class="deck" data-title="…" data-subtitle="…" data-parts='["a","b"]' data-part-colors='{"a":"#009ee3"}'>
   <section class="slide title"></section>
   <section class="slide agenda"></section>  <!-- ein Klick auf einen Punkt springt zu seinem Teil -->
-  <section class="slide part" data-part="a"></section>
+  <section class="slide part" data-part="a" data-subtitle="optionale graue Zeile"></section>
   <section class="slide">
     <h2>heading</h2>
     <div class="content">
@@ -22,9 +22,9 @@ die Vorlage der `style.toml`. Beim Schreiben von HTML und `deck.js` daneben offe
     <div class="footnote">footnote</div>
     <aside class="notes">notes</aside>
   </section>
-  <section class="slide"><h2>drawing</h2><div class="figure" id="f1"></div></section>
-  <section class="slide"><h2>demo</h2><div class="embed"><iframe src="…"></iframe></div></section>
-  <section class="slide"><img class="photo" src="img/x.png"><div class="photo-text">question?</div><div class="footnote">image: ai-generated (gpt-image-2.5-flare)</div></section>
+  <section class="slide"><h2>drawing</h2><div class="figure" id="f1" data-alt="what the drawing shows"></div></section>
+  <section class="slide"><h2>demo</h2><div class="embed"><iframe src="…" title="what the demo does"></iframe></div></section>
+  <section class="slide"><img class="photo" src="img/x.jpg" alt="what the photo shows"><div class="photo-text">question?</div><div class="footnote">image: ai-generated (gpt-image-2.5-flare)</div></section>
 </div>
 <!-- Reihenfolge ist Pflicht: deck.js VOR stagekit.js. stagekit ruft beim ersten
      Anzeigen die data-on-show-Funktionen auf; stehen sie danach, fehlen sie noch.
@@ -70,7 +70,7 @@ a.step(a.along("reply", "link", { reverse: true }));
 
 Hooks: `data-on-show="fn"` und `data-on-step="fn"` auf einer Folie rufen `window.fn(slide, step)`.
 
-**Magic Move zwischen Folien** (wann: `docs/design-rules.md`, „Magic Move verbindet benachbarte Folien“). Tragen zwei benachbarte Folien je ein Element mit derselben Kennung `data-morph="…"`, gleitet es bei → und ← von seinem Platz, seiner Größe und seinen Farben auf der alten Folie zu denen auf der neuen. Der Rest der alten Folie blendet aus, der Rest der neuen kurz danach ein; eine Überschrift, die auf beiden Folien gleich lautet, bleibt stehen. Das funktioniert mit HTML-Elementen und mit Gruppen in Zeichnungen (`<g data-morph="…">`), auch gemischt: Aus einem Kasten im Überblick wird die Aussage der nächsten Folie. Ein Sprung, ein frischer Aufruf, der Export und das PDF zeigen jede Folie, wie sie ist. `?morph=0` und die Systemeinstellung „Bewegung reduzieren“ schalten es ab. Beispiel: Teil „between slides“ im [Demo-Deck](../examples/animations/animations.html).
+**Magic Move zwischen Folien** (wann: `docs/design-rules.md`, „Aufbau, Animation, Magic Move“). Tragen zwei benachbarte Folien je ein Element mit derselben Kennung `data-morph="…"`, gleitet es bei → und ← von seinem Platz, seiner Größe und seinen Farben auf der alten Folie zu denen auf der neuen. Der Rest der alten Folie blendet aus, der Rest der neuen kurz danach ein; eine Überschrift, die auf beiden Folien gleich lautet, bleibt stehen. Das funktioniert mit HTML-Elementen und mit Gruppen in Zeichnungen (`<g data-morph="…">`), auch gemischt: Aus einem Kasten im Überblick wird die Aussage der nächsten Folie. Ein Sprung, ein frischer Aufruf, der Export und das PDF zeigen jede Folie, wie sie ist. `?morph=0` und die Systemeinstellung „Bewegung reduzieren“ schalten es ab. Beispiel: Teil „between slides“ im [Demo-Deck](../examples/animations/animations.html).
 
 ```html
 <section class="slide"><h2>the parts of a computer</h2><div class="figure" id="fig-parts"></div></section>
@@ -85,7 +85,39 @@ el("fig-parts").innerHTML = d.svg(1680, 600, …, morphGroup("cpu", d.box(660, 1
 
 Rahmen und Text reisen getrennt: Der Text gleitet von der Mitte des alten zur Mitte des neuen Textes und wächst oder schrumpft dabei. Ein Rahmen, den nur eine Seite hat, blendet aus oder ein. Ändert sich der Wortlaut, geht der alte Text, bevor der neue kommt. Gruppen in zwei Zeichnungen, die in einer Reihe die Plätze tauschen, weichen aus: Was nach rechts wandert, läuft oben herum, was nach links wandert, unten herum. Zum Prüfen zeigt `?slide=N&morph-t=0.4` den Übergang auf Frame N bei 40 % angehalten, mit `&morph-back` den Rückweg von der folgenden Folie. Grenze: Gruppen zwischen zwei Zeichnungen ändern nur Lage und Größe, ihre Farben nicht.
 
-**Signature-Layouts** (wann: `docs/design-rules.md`, „Signature-Layouts setzen Akzente“; Beispiel: `examples/layouts/layouts.html`). Die Klasse an der Folie bestimmt die Form, stagekit setzt den Rest:
+**Beschreibung für Screenreader.** Jede Zeichnung bekommt an ihrer `.figure` ein `data-alt` mit einem Satz, der sagt, was zu sehen ist: `<div class="figure" id="f1" data-alt="Three bits enter a parity box, which gives the bit 0."></div>`. Bei einem Aufbau in Schritten beschreibt er den letzten Stand. stagekit macht daraus eine Grafik mit Beschreibung, deren Einzelbeschriftungen nicht mehr lose vorgelesen werden; Links und Knöpfe gehören deshalb nicht in eine beschriebene Zeichnung. `data-alt=""` kennzeichnet reine Zierde. Fotos und andere `<img>` tragen `alt`, eingebettete Seiten `title`. `review.py` nennt die Folien, auf denen etwas fehlt.
+
+**Bilder, Begriffe und Tabellen.** Diese Formen ersetzen eigenes CSS im Deck. `pictures` und `captions` stehen direkt in der Folie, `terms`, `side-by-side` und `rows` in `.content`; Beispiele im Teil „pictures and tables“ von `examples/layouts/layouts.html`.
+
+```html
+<section class="slide photo-side"><h2>…</h2>    <!-- Foto rechts auf 64 % Höhe, der Text (48 px) bekommt genau den Platz daneben -->
+  <img class="photo" src="img/…jpg" alt="…"><div class="photo-text">question?</div>
+</section>
+
+<div class="pictures">                          <!-- 2 bis 4 Bilder in einer Reihe, 5 bis 8 in zwei; data-fit="contain" zeigt Screenshots ganz -->
+  <figure><img src="…" alt="…"><figcaption>name<span class="sub">role</span></figcaption></figure>
+  <figure data-step="1">…</figure>
+</div>
+
+<div class="captions">                          <!-- Zeile unter .figure, .pictures oder .two, direkt in der Folie; je Schritt ersetzt die neue die alte -->
+  <div>line at the start</div><div data-step="1">line from step 1 on</div>
+</div>
+
+<dl class="terms">                              <!-- Begriff und Erklärung; class="terms small" für 32 px -->
+  <dt>symbol</dt><dd>one sign out of a set<span class="sub">a letter, a voltage</span></dd>
+  <div data-step="1"><dt>code</dt><dd>from symbols to bits</dd></div>   <!-- ein Paar je Schritt -->
+</dl>
+
+<div class="side-by-side">…</div>               <!-- Blöcke nebeneinander, je so breit wie ihr Inhalt; .spread verteilt sie über die ganze Breite, .center richtet mittig aus. Gleich breite Spalten: .two -->
+
+<table class="rows wide">                       <!-- Tabelle aus Wörtern: graue Kopfzeile, dünne Linien; Zellen .right und .mono -->
+  <thead><tr><th>format</th><th class="right">size</th></tr></thead><tbody><tr><td>PNG</td><td class="right mono">2.1 MB</td></tr></tbody>
+</table>
+```
+
+Bits, Codetabellen und Zahlen, die man Stelle für Stelle vergleicht, bleiben in `table.tt`; dessen Zellen nehmen `.left`, `.right` und `.prose` (Textschrift), die Tabelle `.wide` und `.large`. Schriftliche Addition setzt `table.sum`, mit `carries` für die Überträge in Bitgröße und `result` für die Zeile unter dem Strich.
+
+**Signature-Layouts** (wann: `docs/design-rules.md`, „Signature-Layouts“; Beispiel: `examples/layouts/layouts.html`). Die Klasse an der Folie bestimmt die Form, stagekit setzt den Rest:
 
 ```html
 <section class="slide number">                 <!-- eine Zahl in Anzeigegröße, zählt beim Weiterblättern hoch -->
@@ -98,7 +130,7 @@ Rahmen und Text reisen getrennt: Der Text gleitet von der Mitte des alten zur Mi
   <div class="quote-by">richard hamming, 1962</div>
 </section>
 <section class="slide fullbleed">              <!-- Foto über die ganze Folie, Satz auf dem dunklen Band unten -->
-  <img class="photo" src="img/…jpg"><div class="photo-text">question?</div>
+  <img class="photo" src="img/…jpg" alt="…"><div class="photo-text">question?</div>
   <div class="footnote right">image: ai-generated (gpt-image-2.5-flare)</div>
 </section>
 <section class="slide timeline"><h2>…</h2>     <!-- höchstens sieben Ereignisse; das zuletzt gezeigte ist gelb -->
@@ -109,8 +141,8 @@ Rahmen und Text reisen getrennt: Der Text gleitet von der Mitte des alten zur Mi
 </section>
 <section class="slide compare"><h2>…</h2>      <!-- ohne h2 füllt die Ansicht die ganze Folie -->
   <div class="compare-view" data-stops="50 22 78" data-sweep>   <!-- Stellung je Aufbauschritt, in % von links -->
-    <img src="img/original.jpg" data-label="original, 2.1 mb">   <!-- links: vorher -->
-    <img src="img/quality-4.jpg" data-label="quality 4, 0.25 mb"> <!-- rechts: nachher -->
+    <img src="img/original.jpg" alt="…" data-label="original, 2.1 mb">   <!-- links: vorher -->
+    <img src="img/quality-4.jpg" alt="…" data-label="quality 4, 0.25 mb"> <!-- rechts: nachher -->
   </div>
 </section>
 <section class="slide checklist"><h2>…</h2>
@@ -193,9 +225,16 @@ Live-Abfrage (braucht `data-live-url` am `div.deck`):
 </section>
 ```
 
+- **Ablauf:** Schritt 0 öffnet die Frage, Schritt 1 schließt sie und zeigt die Balken. Mit `data-correct` ist es ein „quick quiz“, das in einem weiteren Schritt die richtige Antwort grün zeigt, ohne ein „quick poll“. QR-Code, Code der Sitzung und Zähler baut stagekit.
+- **Am `div.deck`:** `data-live-url` ist die Adresse des Servers, `data-live-series` der Name des Fragensets (Standard: Dateiname), `data-live-module` wahlweise der Kurzname des Moduls (`dup`), unter dessen jüngstem Kurs der Server die Sitzung ablegt.
+- **Tasten am Vortragsrechner:** **L** hinterlegt den Admin-Schlüssel im Browser (localStorage), **C** beginnt eine neue Sitzung. Ein sechsstelliger Code gilt für den Tag. Ohne Schlüssel zeigt die Folie nur, was der Server hat; Druckansicht und PDF gehen nicht ins Netz und zeigen den allgemeinen QR-Code.
+- **Schnittstelle des Servers** (Referenz `winf-hsos/classroom-live`): `POST /api/live/sessions` (`{series, title, module}`) → `{code}`, `POST /api/live/sets`, `POST /api/live/{code}/open`, `POST /api/live/{code}/close/{id}`, `GET /api/live/{code}/results/{id}` → `{state, counts, total}`, `GET /api/live/{code}/qr.svg`, `GET /api/live/qr.svg`; Admin-Aufrufe mit dem Kopf `X-Admin-Key`, CORS offen für `/api/live`.
+
+**Mauszeiger beim Vortrag.** Taste **M** schaltet reihum: normaler Zeiger, Laserpointer (roter Leuchtpunkt; mit gedrückter Maustaste zeichnet er eine Spur, die nach gut drei Sekunden verblasst) und ausgeblendet, für einen Presenter mit eigenem Laserpointer. Der Browser merkt sich den Modus je Deck. Über eingebetteten Seiten gilt deren eigener Zeiger, im PDF erscheint nichts davon.
+
 ## Diagramme (d.chart)
 
-`d.chart(spec)` zeichnet Balken aus Daten in den Farben und Größen des Themes und wechselt zwischen **Zuständen**, einer je Aufbauschritt. Ein Zustand nennt nur, was sich ändert; alles andere übernimmt er vom vorigen. Die Übergänge laufen über `anim.js` (laden wie bei Animationen), deshalb gelten Export, PDF-Seiten, ← und Sprünge wie dort. Wann: `docs/design-rules.md`, „Diagramme führen zu einer Aussage“. Beispiel: `examples/charts/`.
+`d.chart(spec)` zeichnet Balken aus Daten in den Farben und Größen des Themes und wechselt zwischen **Zuständen**, einer je Aufbauschritt. Ein Zustand nennt nur, was sich ändert; alles andere übernimmt er vom vorigen. Die Übergänge laufen über `anim.js` (laden wie bei Animationen), deshalb gelten Export, PDF-Seiten, ← und Sprünge wie dort. Wann: `docs/design-rules.md`, „Diagramme“. Beispiel: `examples/charts/`.
 
 ```js
 const c = d.chart({
@@ -247,7 +286,7 @@ Mehrere Reihen bekommen ihre Namen als farbige Wörter über der Fläche statt e
 
 ## Animationen (anim.js)
 
-Eine Animation gehört zu einer Zeichnung und besteht aus Abschnitten. Jeder Abschnitt endet in einem Zwischenstand, der ein Aufbauschritt der Folie ist (Frame, PDF-Seite, Bild im Kontaktbogen). Im Vortrag spielt → den Weg zum nächsten Zwischenstand ab; ← und jeder Sprung zeigen den Zwischenstand sofort. Wann animiert wird, steht in `docs/design-rules.md` („Animationen zeigen Abläufe“).
+Eine Animation gehört zu einer Zeichnung und besteht aus Abschnitten. Jeder Abschnitt endet in einem Zwischenstand, der ein Aufbauschritt der Folie ist (Frame, PDF-Seite, Bild im Kontaktbogen). Im Vortrag spielt → den Weg zum nächsten Zwischenstand ab; ← und jeder Sprung zeigen den Zwischenstand sofort. Wann animiert wird, steht in `docs/design-rules.md` („Aufbau, Animation, Magic Move“).
 
 ```html
 <script src="…/stagekit/draw.js"></script>
@@ -313,6 +352,8 @@ Bedienung: → spielt den nächsten Abschnitt; läuft einer, springt er an sein 
 Die [Galerie nach Lernziel](../examples/animations/guide.html) zeigt drei Bildfolgen mit Code und verlinkt direkt in die spielbaren Beispiele.
 
 ## Vorlage style.toml
+
+Nach jeder Änderung die `theme.css` der Decks neu erzeugen: `python <stagekit>/tools/theme.py style.toml <ordner>/theme.css`.
 
 ```toml
 [colors]

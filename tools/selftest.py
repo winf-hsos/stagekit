@@ -12,10 +12,12 @@ Checks, in this order:
 2. tools/theme.py turns tests/deck/style.toml into exactly tests/deck/theme.css;
 3. tools/sync.py fills an empty project, sets the cache buster and then
    reports nothing left to do; tools/start_script.py writes a start script;
-   tools/release.py --notes reads the changelog;
+   tools/release.py --notes reads the changelog; tools/copies.py lists copies,
+   and a deck without its framework gets one clear message;
 4. tools/export.py exports tests/deck/selftest.html, which holds every kind of
    slide and building block: no frame may fail, no step may move the layout,
-   no text may leave the four sizes; tools/review.py reads every slide of it;
+   no text may leave the four sizes; tools/review.py reads every slide of it
+   and reports each rule that tests/deck/review-check.html breaks;
 5. every frame, and one frame half-way through an animation segment, is
    compared with tests/reference/<platform>/. Fonts
    render slightly differently on each system, so there is one set of
@@ -125,6 +127,8 @@ def tools(tmp):
           "start_script.py schreibt das Startskript", log.strip() if rc else "")
     rc, log = run(TOOLS / "release.py", "--notes")
     check(rc == 0, "release.py --notes liest CHANGELOG.md", log.strip() if rc else "")
+    copies(tmp, project)
+    missing_framework(tmp)
     new_decks(project)
 
 
@@ -186,6 +190,7 @@ def export(tmp, update):
     visual_helpers(tmp)
     layout_checks()
     review(tmp)
+    review_rules(tmp)
     return pngs + [midstate(out / "slides")]
 
 
@@ -234,6 +239,44 @@ def review(tmp):
     ok = rc == 0 and files and m is not None and int(m.group(1)) == slides
     detail = "" if ok else log.strip()[-1000:] if rc or not files else f"{m.group(1) if m else '?'} statt {slides} Folien"
     check(ok, "review.py liest jede Folie und schreibt seine drei Dateien", detail)
+
+
+def review_rules(tmp):
+    """tests/deck/review-check.html breaks each measurable rule once."""
+    rc, log = run(TOOLS / "review.py", DECK / "review-check.html", "--no-sheet", "--out", tmp / "review-rules")
+    found = [line.strip() for line in log.splitlines() if line.startswith("  ")]
+    expected = ["Folien 1, 9: Zeichnung ohne Beschreibung", "Folie 2: Bild ohne alt", "Folie 3 (Frame 3): Stakkato",
+                "Folie 4 (Frame 4): Zeitbezug „next week“ in den Notizen", "Folie 6 (Frame 6): Adresse",
+                "Folie 7 (Frame 7): „slanted“ steht kursiv", "Folie 5 (Frame 5): R-Code",
+                "Folie 8 (Frame 8): Punchline ohne has-punch", "Folie 10 (Frame 10): 8 Ereignisse", "Farben als Hex-Wert im Deck (#123456)"]
+    missing = [e for e in expected if not any(f.startswith(e) for f in found)]
+    extra = [f for f in found if not any(f.startswith(e) for e in expected)]
+    check(rc == 0 and not missing and not extra, "review.py meldet jede verletzte Regel und sonst nichts",
+          "" if rc == 0 and not missing and not extra else f"fehlt: {missing}, zu viel: {extra} {log[-600:] if rc else ''}")
+
+
+def missing_framework(tmp):
+    """A deck whose framework copy is absent: one clear message, no empty results."""
+    folder = tmp / "no-framework"
+    folder.mkdir()
+    deck = folder / "deck.html"
+    deck.write_text('<link href="../lib/stagekit.css?v=1"><script src="../lib/stagekit.js?v=1"></script>', encoding="utf-8")
+    for tool in ("export.py", "review.py"):
+        rc, log = run(TOOLS / tool, deck)
+        check(rc != 0 and "findet das Framework nicht" in log and "Traceback" not in log, f"{tool} meldet ein fehlendes Framework",
+              "" if "findet das Framework nicht" in log else log.strip()[-600:])
+
+
+def copies(tmp, project):
+    """tools/copies.py: current, behind, and changed inside the copy."""
+    rc, log = run(TOOLS / "copies.py", project)
+    check(rc == 0 and "1 Kopien, 0 veraltet" in log, "copies.py findet die aktuelle Kopie", log.strip())
+    other = tmp / "copies" / "stagekit"
+    shutil.copytree(project / "stagekit", other)
+    with open(other / "draw.js", "a", encoding="utf-8") as f:
+        f.write("\n// changed in the copy\n")
+    rc, log = run(TOOLS / "copies.py", tmp / "copies")
+    check(rc == 1 and "1 veraltet" in log and "verändert: draw.js" in log, "copies.py meldet eine veränderte Kopie", log.strip())
 
 
 def overflow_bounds():

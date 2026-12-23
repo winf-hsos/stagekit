@@ -19,7 +19,9 @@ Writes into --out (default: review/ beside the deck):
 
 Warnings: much text on a slide, the same layout many times in a row, a slide
 without notes, two slides carrying the same sentence, many new terms on one
-slide, and a speaking time far from --minutes.
+slide, a speaking time far from --minutes, pictures without a description, and
+the design rules that can be measured (staccato sentences, references to other
+sessions, plain-text addresses, italics, R pipes, layout limits, hex colours).
 
 --ask sends audience.md and sheet.png to an OpenAI model and writes its answer
 to audience-report.md. The key comes only from the environment variable
@@ -54,8 +56,16 @@ WORDS_WARN, WORDS_HIGH = 40, 60                # words on a content slide (rule:
 SAME_LAYOUT_RUN = 4                            # this many content slides of one layout in a row
 NEW_TERMS_WARN = 4                             # new terms on a single slide
 CHECKS_MAX = 8                                 # items on a checklist slide
+EVENTS_MAX, QUOTE_WORDS_MAX, PICTURES_MAX = 7, 25, 8
+# a deck has to run at any point of any schedule: no reference to other sessions
+TIME_REFERENCE = re.compile(
+    r"\b(?:(?:last|next|this) (?:week|semester|session|lecture|class)|(?:in|from) the (?:last|next|previous) (?:session|lecture|class)"
+    r"|(?:letzte|vorige|nächste|kommende)[nrs]? (?:Woche|Semester|Sitzung|Vorlesung|Veranstaltung)"
+    r"|(?:diese[sr]?|dieses) (?:Woche|Semester))\b", re.I)
+HEX = re.compile(r"#(?:[0-9a-f]{6}|[0-9a-f]{3})\b", re.I)
 WORDS_PER_MINUTE = 120                         # speaking pace for the notes
 LAYOUT_NAMES = {"figure": "Zeichnung", "lines": "Zeilen", "columns": "Spalten", "code": "Code", "photo": "Foto",
+                "pictures": "Bilderreihe", "terms": "Begriffe",
                 "embed": "Demo", "statement": "Aussage", "poll": "Abfrage", "other": "sonstiges",
                 "number": "große Zahl", "quote": "Zitat", "timeline": "Zeitleiste", "fullbleed": "Vollbildfoto",
                 "compare": "Vorher/Nachher", "checklist": "Checkliste",
@@ -96,6 +106,64 @@ def label(s, span):
     return f"Folie {s['slide']} (Frame {frames})"
 
 
+def described(content):
+    """One line per kind of picture without a description, with every slide it concerns."""
+    kinds = [("drawing", "Zeichnung ohne Beschreibung für Screenreader (data-alt am .figure; data-alt=\"\" für reine Zierde)"),
+             ("image", "Bild ohne alt"), ("embed", "iframe ohne title")]
+    out = []
+    for kind, text in kinds:
+        where = [str(s["slide"]) for s in content if kind in s.get("undescribed", [])]
+        if where:
+            out.append(f"{'Folie' if len(where) == 1 else 'Folien'} {', '.join(where)}: {text}")
+    return out
+
+
+def measured(s, tag):
+    """The design rules a machine can check, for one slide."""
+    r, out = s.get("rules") or {}, []
+    for t in r.get("staccato", []):
+        out.append(f"{tag}: Stakkato „{t}“; besser ein verbundener Satz")
+    for where, text in (("auf der Folie", s["text"]), ("in den Notizen", s["notes"])):
+        m = TIME_REFERENCE.search(text)
+        if m:
+            out.append(f"{tag}: Zeitbezug „{m[0]}“ {where}; ein Lehrdeck soll an jeder Stelle des Plans laufen")
+    for t in r.get("plain", []):
+        out.append(f"{tag}: Adresse „{t}“ ist kein Link")
+    for t in r.get("italic", []):
+        out.append(f"{tag}: „{t}“ steht kursiv")
+    if r.get("pipes"):
+        out.append(f"{tag}: R-Code geht nach |> in derselben Zeile weiter")
+    if r.get("punch"):
+        out.append(f"{tag}: Punchline ohne has-punch an der Folie; der Inhalt hält keinen Abstand")
+    if r.get("longOptions"):
+        out.append(f"{tag}: Antworten über 26 Zeichen brechen leicht um: " + ", ".join(f"„{t}“" for t in r["longOptions"]))
+    if r.get("events", 0) > EVENTS_MAX:
+        out.append(f"{tag}: {r['events']} Ereignisse auf der Zeitleiste, höchstens {EVENTS_MAX} passen")
+    if r.get("quoteWords", 0) > QUOTE_WORDS_MAX:
+        out.append(f"{tag}: Zitat mit {r['quoteWords']} Wörtern, höchstens etwa {QUOTE_WORDS_MAX}")
+    if r.get("pictures", 0) > PICTURES_MAX:
+        out.append(f"{tag}: {r['pictures']} Bilder in einer Reihe, höchstens {PICTURES_MAX}")
+    for src in r.get("pngPhotos", []):
+        out.append(f"{tag}: Foto {src} als PNG; ein JPEG hält das PDF klein (freigestellte Motive ausgenommen)")
+    return out
+
+
+def hex_colours(deck):
+    """Hex colours written into the deck instead of the theme's names."""
+    html = deck.read_text(encoding="utf-8", errors="ignore")
+    html = re.sub(r"<!--.*?-->|data-part-colors='[^']*'|href=\"[^\"]*\"", "", html, flags=re.S)
+    script = deck.with_name("deck.js")
+    code = script.read_text(encoding="utf-8", errors="ignore") if script.is_file() else ""
+    code = re.sub(r"/\*.*?\*/|^\s*//.*$", "", code, flags=re.S | re.M)
+    # in HTML only where a colour can stand: styles, SVG attributes, scripts
+    spots = re.findall(r"<style[^>]*>.*?</style>|<script[^>]*>.*?</script>|(?:style|fill|stroke|color)=\"[^\"]*\"", html, re.S)
+    found = sorted({m.lower() for m in HEX.findall(" ".join(spots) + code)})
+    if not found:
+        return []
+    return [f"Farben als Hex-Wert im Deck ({', '.join(found[:6])}{' …' if len(found) > 6 else ''}); "
+            "richtig nur, wo eine Zeichnung echte Farben zeigt, sonst Theme-Farben"]
+
+
 def warnings(data, minutes):
     slides, spans, out = data["slides"], frame_numbers(data["slides"]), []
     content = [s for s in slides if s["layout"] not in FRAME_LAYOUTS]
@@ -128,8 +196,10 @@ def warnings(data, minutes):
             out.append(f"{tag}: {s['checks']} Punkte in der Checkliste, höchstens {CHECKS_MAX} passen lesbar auf eine Folie")
         if s["layout"] == "checklist" and s.get("mixed"):
             out.append(f"{tag}: Gegensätze (pro und con, do und dont) in einer Liste; besser zwei Listen nebeneinander (je ein ul.checks mit data-mark und data-title)")
+        out += measured(s, tag)
         if s.get("unknownMarks"):
             out.append(f"{tag}: unbekanntes data-mark {', '.join(s['unknownMarks'])}; bekannt sind pro, con, problem, idea, caution, stop, do, dont, question, info, goal")
+    out += described(content)
     # the same layout again and again
     run = []
     for s in content + [None]:
@@ -301,6 +371,7 @@ def main():
 
     data = read_deck(deck)
     found, spoken = warnings(data, a.minutes)
+    found += hex_colours(deck)
     (out / "story.md").write_text(story(data), encoding="utf-8")
     (out / "metrics.md").write_text(metrics(data, found, spoken, a.minutes), encoding="utf-8")
     sheet = None if a.no_sheet else make_sheet(deck, out)

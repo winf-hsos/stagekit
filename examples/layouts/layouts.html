@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="deck" data-title="signature layouts" data-subtitle="fixed forms that stand out, one slide each"
-     data-parts='["one figure", "one voice", "one picture", "one sequence", "one change", "one list to check", "teaching examples"]'>
+     data-parts='["one figure", "one voice", "one picture", "one sequence", "one change", "one list to check", "pictures and tables", "teaching examples"]'>
 
   <section class="slide title"></section>
   <section class="slide agenda"></section>
@@ -45,7 +45,7 @@
   <section class="slide part" data-part="one picture" data-subtitle="class fullbleed: a photo over the whole slide"></section>
 
   <section class="slide fullbleed">
-    <img class="photo" src="../animations/img/motherboard.jpg">
+    <img class="photo" src="../animations/img/motherboard.jpg" alt="A mainboard seen from above">
     <div class="photo-text">where in this picture is the memory?</div>
     <div class="footnote right">image: ai-generated (gpt-image-2.5-flare)</div>
     <aside class="notes">The photo fills the slide; a dark band at the bottom carries the question. Good for an opening, a change of topic or the end.</aside>
@@ -83,8 +83,8 @@
   <section class="slide compare">
     <h2>jpeg at quality 4: where the bytes went</h2>
     <div class="compare-view" data-stops="50 22 78">
-      <img src="../animations/img/motherboard.jpg" data-label="original, 2.1 mb">
-      <img src="img/motherboard-q4.jpg" data-label="quality 4, 0.25 mb">
+      <img src="../animations/img/motherboard.jpg" alt="A mainboard seen from above, original, 2.1 mb" data-label="original, 2.1 mb">
+      <img src="img/motherboard-q4.jpg" alt="A mainboard seen from above, quality 4, 0.25 mb" data-label="quality 4, 0.25 mb">
     </div>
     <div class="footnote">image: ai-generated (gpt-image-2.5-flare), compressed with pillow</div>
     <aside class="notes">Step 1 moves the line left, so most of the slide shows the compressed photo; step 2 moves it right for the original. In the talk the line can be dragged with the mouse at any time.</aside>
@@ -92,8 +92,8 @@
 
   <section class="slide compare">
     <div class="compare-view" data-stops="50" data-sweep>
-      <img src="../animations/img/motherboard.jpg" data-label="16 million colours">
-      <img src="img/motherboard-16.png" data-label="16 colours">
+      <img src="../animations/img/motherboard.jpg" alt="A mainboard seen from above, 16 million colours" data-label="16 million colours">
+      <img src="img/motherboard-16.png" alt="A mainboard seen from above, 16 colours" data-label="16 colours">
     </div>
     <div class="footnote right">image: ai-generated (gpt-image-2.5-flare), palette reduced with pillow</div>
     <aside class="notes">Without a heading the view takes the whole slide. data-sweep lets the line run across the picture by itself when the slide is reached; R runs it again.</aside>
@@ -178,6 +178,78 @@
     <aside class="notes">A goal, a note and an open question: single remarks of different kinds can share one list.</aside>
   </section>
 
+  <section class="slide part" data-part="pictures and tables" data-subtitle="everyday forms: photo, picture row, caption, terms, table"></section>
+
+  <section class="slide photo-side">
+    <h2>class photo-side</h2>
+    <img class="photo" src="img/motherboard-16.png" alt="A mainboard seen from above">
+    <div class="photo-text">where on this board does the program run?</div>
+    <div class="footnote">image: ai-generated (gpt-image-2.5-flare)</div>
+    <aside class="notes">The photo keeps 64 percent of the height, and the text takes exactly the room that is left beside it.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>class pictures: the same photo three times</h2>
+    <div class="pictures">
+      <figure><img src="img/motherboard-16.png" alt="The mainboard as a PNG with sixteen colours"><figcaption>sixteen colours<span class="sub">png, a small palette</span></figcaption></figure>
+      <figure data-step="1"><img src="img/motherboard-q4.jpg" alt="The mainboard as a JPEG in quality four"><figcaption>quality four<span class="sub">jpeg, blocks show in flat areas</span></figcaption></figure>
+      <figure data-step="2"><img src="img/motherboard-16.png" alt="The mainboard once more"><figcaption>a caption that is long enough to take a second line in its column</figcaption></figure>
+    </div>
+    <aside class="notes">Two to four pictures stand in one row, five to eight in two. The captions of a row start on the same line.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>class captions: one line that changes with the steps</h2>
+    <div class="figure" id="fig-parity" data-alt="Three bits 1 0 1 enter a box called parity, which gives the parity bit 0."></div>
+    <div class="captions">
+      <div>three bits wait at the input.</div>
+      <div data-step="1">the box counts the ones: there are two of them.</div>
+      <div data-step="2">two is even, so the parity bit is 0.</div>
+    </div>
+    <div class="punch" data-step="2">one extra bit reveals a single flipped bit.</div>
+    <aside class="notes">Each line replaces the one before it at the same place. The drawing carries a description in data-alt.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>class terms: words and what they mean</h2>
+    <div class="content">
+      <dl class="terms">
+        <dt>symbol</dt><dd>one sign out of an agreed set<span class="sub">a letter, a colour, a voltage</span></dd>
+        <div data-step="1"><dt>code</dt><dd>the table from symbols to bits</dd></div>
+        <div data-step="2"><dt>message</dt><dd>a sequence of symbols</dd></div>
+      </dl>
+    </div>
+    <aside class="notes">The first column is as wide as its longest term. A div around a pair lets it appear on a step.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>class rows: a table of words</h2>
+    <div class="content">
+      <table class="rows wide">
+        <thead><tr><th>format</th><th>keeps every pixel</th><th>good for</th><th class="right">size</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">PNG</td><td>yes</td><td>drawings, screenshots, text</td><td class="right mono">2.1 MB</td></tr>
+          <tr data-step="1"><td class="mono">JPEG</td><td>no</td><td>photos</td><td class="right mono">0.3 MB</td></tr>
+          <tr data-step="2"><td class="mono">SVG</td><td>has no pixels</td><td>shapes and diagrams, which stay sharp at any size</td><td class="right mono">0.01 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footnote">source: invented for this demo</div>
+    <aside class="notes">Bits and numbers that are compared digit by digit stay in the class tt.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>class side-by-side: code and its result</h2>
+    <div class="content">
+      <div class="side-by-side">
+        <div class="code" data-language="r" data-hide-language>survey |>
+  count(city)</div>
+        <table class="tt" data-step="1"><tr><th class="left">city</th><th class="right">n</th></tr><tr><td class="left prose">osnabrück</td><td class="right">41</td></tr><tr class="now"><td class="left prose">münster</td><td class="right">128</td></tr></table>
+      </div>
+    </div>
+    <aside class="notes">Each block is as wide as its content, with a fixed gap between them.</aside>
+  </section>
+
   <section class="slide part" data-part="teaching examples" data-subtitle="three ways to work through a question together"></section>
 
   <section class="slide trace">
@@ -247,6 +319,11 @@
 <script src="../../draw.js"></script>
 <script src="../../anim.js"></script>
 <script>
+  const dp = window.draw;
+  document.getElementById("fig-parity").innerHTML = dp.svg(1680, 400,
+    dp.label(420, 0, "1 0 1", { size: 80, anchor: "end", mono: true, centerY: 200 }), dp.arrow(460, 200, 640, 200),
+    dp.box(640, 120, 400, 160, "parity"), dp.arrow(1040, 200, 1220, 200),
+    `<g data-step="2">${dp.label(1260, 0, "0", { size: 80, mono: true, centerY: 200 })}</g>`);
   const lampTime = draw.anim("lamp-time", { first: 2 });
   const waitTime = { dur: matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1000, ease: "linear" };
   lampTime.step(lampTime.par(lampTime.draw("red-duration", waitTime), lampTime.move("time-cursor", 560, 0, waitTime)));

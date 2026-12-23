@@ -118,7 +118,7 @@ body.print .slide .code.figcode { display: none; }
  * the same amount at the top, so a centred block stays in the middle of the
  * slide: the punchline must not move the content (rule of 29.09.2026). */
 .punch { position: absolute; left: var(--margin); right: var(--margin); bottom: calc(var(--margin) * 1.05); text-align: center; font-size: var(--small); color: var(--yellow); }
-.slide.has-punch .figure, .slide.has-punch .cols3, .slide.has-punch .cols4, .slide.has-punch .two { bottom: calc(var(--margin) * 2.1); }
+.slide.has-punch .figure, .slide.has-punch .cols3, .slide.has-punch .cols4, .slide.has-punch .two, .slide.has-punch .pictures { bottom: calc(var(--margin) * 2.1); }
 .slide.has-punch .content { top: calc(var(--margin) * 1.6); bottom: calc(var(--margin) * 1.6); }
 .bright { color: var(--white); }
 .y { color: var(--yellow); } .b { color: var(--blue); } .g { color: var(--green); } .r { color: var(--red); } .gr { color: var(--gray); }
@@ -355,6 +355,46 @@ body.print .slide.trace .trace-code .copy { display: block; }
 .figure { position: absolute; left: var(--margin); right: var(--margin); top: calc(var(--margin) * 1.4); bottom: calc(var(--margin) * 0.9); display: flex; align-items: center; justify-content: center; }
 .figure svg { width: 100%; height: 100%; }     /* viewBox scales to fit, aspect kept */
 .figure.left { justify-content: flex-start; }
+/* a photo beside its text: the photo at 64 % height on the right, the text takes
+ * exactly the room that is left, so it never runs into the picture */
+.slide.photo-side.current { display: flex; align-items: center; gap: 24px; padding: 0 0 0 var(--margin); }
+.slide.photo-side img.photo { position: static; order: 2; flex: none; height: 64%; }
+.slide.photo-side .photo-text { position: static; flex: 1 1 0; min-width: 0; width: auto; font-size: var(--normal); line-height: 1.25; }
+/* two to eight pictures of equal size, each with an optional caption; the
+ * subgrid keeps the captions of a row on one line. data-fit="contain" shows a
+ * screenshot whole instead of filling the frame. */
+.pictures { position: absolute; left: var(--margin); right: var(--margin); top: calc(var(--margin) * 1.4); bottom: calc(var(--margin) * 0.9);
+  display: grid; column-gap: 60px; row-gap: 0; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr) auto); }
+.pictures figure { margin: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; min-height: 0; }
+.pictures figure > :is(img, svg) { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.pictures[data-fit="contain"] figure > img { object-fit: contain; object-position: left bottom; }   /* on its caption */
+.pictures figcaption { grid-row: 2; padding: 20px 0 24px; font-size: var(--small); line-height: 1.3; }
+.pictures figcaption .sub { display: block; font-size: var(--tiny); color: var(--gray); margin-top: 6px; }
+/* a gray line below a drawing that changes with the steps: every child waits in
+ * the same place, the latest one shown is the one to read */
+.captions { position: absolute; left: var(--margin); right: var(--margin); bottom: calc(var(--margin) * 1.05);
+  display: grid; align-items: end; font-size: var(--small); line-height: 1.35; color: var(--gray); }
+.captions > * { grid-area: 1 / 1; }
+.slide .captions > :has(~ .shown) { visibility: hidden; }
+.slide:has(> .captions) :is(.figure, .pictures, .two) { bottom: calc(var(--margin) * 1.9); }
+.slide.has-punch > .captions { bottom: calc(var(--margin) * 1.75); }
+.slide.has-punch:has(> .captions) :is(.figure, .pictures, .two) { bottom: calc(var(--margin) * 2.6); }
+/* terms and what they mean, or a value and its label: <dl class="terms"> with
+ * dt and dd, or one <div data-step> around each pair */
+dl.terms { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px 70px; margin: 0;
+  font-size: var(--normal); line-height: 1.3; align-items: baseline; }
+dl.terms.small { font-size: var(--small); gap: 26px 60px; }
+dl.terms > div, .slide.no-hold dl.terms > div[data-step].shown { display: contents; }
+dl.terms dt { color: var(--blue); }
+dl.terms dd { margin: 0; color: var(--white); }
+dl.terms dd .sub { display: block; margin-top: 8px; font-size: var(--small); color: var(--gray-light); }
+/* blocks beside each other, each as wide as its content (code and its result,
+ * two tables); .two stays the choice for equal columns */
+.side-by-side { display: flex; gap: 140px; align-items: flex-start; }
+.side-by-side.center { align-items: center; }
+.side-by-side.spread { width: 100%; justify-content: space-between; gap: 60px; }
+.side-by-side > * { min-width: 0; }
 /* three or four equal columns of cards, top aligned */
 .cols3, .cols4 { position: absolute; left: var(--margin); right: var(--margin); top: calc(var(--margin) * 1.4); bottom: calc(var(--margin) * 0.9); display: grid; gap: 60px; align-items: start; }
 .cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -376,15 +416,31 @@ body.print .slide.trace .trace-code .copy { display: block; }
 table.tt { border-collapse: separate; border-spacing: 0; font-family: var(--mono); font-size: var(--small);
            border: 1px solid var(--gray-dark); border-radius: 10px; overflow: hidden; }
 table.tt th { font-weight: normal; color: var(--gray); padding: 10px 26px; text-align: center; min-width: 2.4em;
-              border-bottom: 1px solid var(--gray-dark); background: #0b0d10; }
+              border-bottom: 1px solid var(--gray-dark); background: color-mix(in srgb, var(--gray) 9%, var(--bg)); }
 table.tt th.sep, table.tt td.sep { border-left: 1px solid var(--gray-dark); }
 table.tt td { padding: 6px 26px; text-align: center; color: var(--gray-light); }
-table.tt tr + tr td { border-top: 1px solid #14171a; }
+table.tt tr + tr td { border-top: 1px solid color-mix(in srgb, var(--gray) 17%, var(--bg)); }
 table.tt td.on { color: var(--yellow); }
-table.tt tr.now td { color: var(--white); background: #14171a; }
-table.tt th.hl, table.tt td.hl { background: #16191d; color: var(--yellow); }
+table.tt tr.now td { color: var(--white); background: color-mix(in srgb, var(--gray) 17%, var(--bg)); }
+table.tt th.hl, table.tt td.hl { background: color-mix(in srgb, var(--gray) 19%, var(--bg)); color: var(--yellow); }
 table.tt.large { font-size: var(--normal); }
 table.tt.large th { padding: 12px 34px; } table.tt.large td { padding: 8px 34px; }
+table.tt.wide { width: 100%; }
+table.tt.wide th { padding-bottom: 20px; } table.tt.wide td { padding-top: 20px; padding-bottom: 20px; }
+table.tt :is(th, td).left { text-align: left; } table.tt :is(th, td).right { text-align: right; }
+table.tt :is(th, td).prose { font-family: var(--font); }
+
+/* rows of text: a gray header, a thin line above each row, no frame. For words
+ * and names; numbers and bits stay in .tt. A cell takes .mono or .right. */
+table.rows { border-collapse: collapse; font-size: var(--small); line-height: 1.35; text-align: left; }
+table.rows.wide { width: 100%; }
+table.rows th { font-weight: normal; color: var(--gray); padding: 0 60px 20px 0; vertical-align: bottom; }
+table.rows td { color: var(--white); padding: 18px 60px 18px 0; border-top: 2px solid var(--gray-dark); vertical-align: top; }
+table.rows tr:first-child td { border-top: none; }
+table.rows thead + tbody tr:first-child td { border-top: 2px solid var(--gray-dark); }
+table.rows :is(th, td):last-child { padding-right: 0; }
+table.rows .right { text-align: right; }
+table.rows td.mono { text-transform: none; }
 
 /* a written addition: label, bits, decimal; a rule above the result */
 table.sum { border-collapse: collapse; font-family: var(--mono); font-size: var(--normal); color: var(--gray-light); }

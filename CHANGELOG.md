@@ -13,6 +13,20 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+- **Zeichnungen haben eine Beschreibung für Screenreader** (Nicolas, 23.12.2026). `data-alt="…"` an der `.figure` sagt in einem Satz, was die Zeichnung zeigt; stagekit gibt sie als beschriftete Grafik aus, statt die Einzelbeschriftungen lose vorlesen zu lassen. `data-alt=""` kennzeichnet reine Zierde. `review.py` nennt die Folien mit Zeichnungen, Bildern und iframes ohne Beschreibung. **Bestehende Decks:** An Aussehen und Verhalten ändert sich nichts; die Beschreibungen nach und nach ergänzen, am besten, wenn ein Deck ohnehin bearbeitet wird, und zuerst bei öffentlich erreichbaren Decks.
+
+- **Layouts für Bilder, Begriffe und Tabellen** (Nicolas, 23.12.2026). 50 von 58 ausgewerteten Decks bringen eigenes CSS für wiederkehrende Formen mit. Die häufigsten gibt es jetzt fertig: `slide photo-side` (Foto auf 64 % Höhe, der Text bekommt genau den Platz daneben), `pictures` (zwei bis acht gleich große Bilder mit Bildunterschrift), `captions` (Zeile unter der Zeichnung, die je Schritt wechselt), `dl.terms` (Begriff und Erklärung), `side-by-side` (Blöcke, je so breit wie ihr Inhalt, mit `spread` über die ganze Breite verteilt) und `table.rows` (Tabelle aus Wörtern). `table.tt` kennt dazu `.wide` und Zellen mit `.left`, `.right` und `.prose`. Beispiele im Teil „pictures and tables“ von `examples/layouts/`, Markup in `docs/api.md`. **Bestehende Decks:** nichts zu tun; eigenes CSS für diese Formen kann beim nächsten Umbau weg.
+
+- **`table.tt` auf hellem Grund lesbar.** Kopfzeile und markierte Zellen waren fest auf fast Schwarz gesetzt und mischen sich jetzt aus den Theme-Farben. **Bestehende Decks:** auf dunklem Grund kein sichtbarer Unterschied, im Hochschuldesign sind Tabellen jetzt hell.
+
+- **`review.py` prüft die messbaren Gestaltungsregeln:** Stakkato, Zeitbezüge auf Folien und in Notizen, Adressen ohne Link, Kursives, R-Code, der nach `|>` in der Zeile weitergeht, Punchline ohne `has-punch`, Abfrageantworten über 26 Zeichen, zu volle Zeitleisten, Zitate und Bilderreihen, Fotos als PNG und Hex-Farben. **Bestehende Decks:** Ein erneuter Lauf kann neue Warnungen zeigen.
+
+- **Regeln gekürzt.** `SKILL.md` und `docs/design-rules.md` sind zusammen rund 28 statt 72 KB lang. Es gelten dieselben Regeln, jede steht nur noch an einer Stelle, und was ein Werkzeug prüft, ist dort als Liste genannt. Bedienung der Live-Abfragen und des Laserpointers steht jetzt in `docs/api.md`. Die lange Fassung mit Anlässen und Daten bleibt in v0.21.0 nachlesbar.
+
+- **`export.py` und `review.py` sagen, wenn das Framework fehlt.** Lädt ein Deck stagekit aus einem Ordner, in dem es nicht liegt, bricht das Werkzeug mit dem Pfad und den zwei üblichen Ursachen ab, statt je Frame „could not check text bounds“ zu melden.
+
+- **Neu: `tools/copies.py`** zeigt unter beliebigen Ordnern jede Framework-Kopie mit Version, Stand, Zahl der Decks und Dateien, die in der Kopie selbst verändert wurden und beim nächsten `sync.py` verloren gingen. Das Werkzeug liest nur.
+
 ## 0.21.0 (2026-12-21)
 
 - **Bewertungsskalen in `d.chart()`: `type: "likert"`** (Nicolas, 16.12.2026, für die Lehrevaluation AAI). Je Aussage ein Balken, geteilt in die Antwortstufen, die neutrale Mitte auf einer gemeinsamen Linie, Zustimmung in zwei Stärken der Teilfarbe nach links, Ablehnung in Grautönen nach rechts, die Anzahl in jedem Segment, wo sie passt, und rechts Median, Mittelwert und n. Zustände wie bei den übrigen Diagrammen: `sort` nach Zustimmung, `highlight` für einzelne Zeilen je Aufbauschritt, die Zeilen wandern beim Sortieren an ihren Platz. API in `docs/api.md`, Beispiel im Teil „rating scales“ von `examples/charts/`. **Bestehende Decks:** nichts zu tun; wer Likert-Balken von Hand gezeichnet hat, kann auf `d.chart()` umstellen.

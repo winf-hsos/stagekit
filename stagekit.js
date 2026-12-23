@@ -117,6 +117,21 @@
     $$(sel, s).forEach((e) => box.appendChild(e));
     s.insertBefore(box, $(".footnote, .notes", s));
   };
+  /* A drawing is a picture to a screen reader only if someone describes it:
+   * data-alt on the .figure becomes its label, and the loose words inside are
+   * no longer read out one by one. data-alt="" marks pure decoration. The label
+   * sits on the .figure, because the svg inside is redrawn on every step. */
+  $$(".slide .figure[data-alt]", deck).forEach((f) => {
+    const alt = f.dataset.alt.trim();
+    if (alt) { f.setAttribute("role", "img"); f.setAttribute("aria-label", alt); }
+    else f.setAttribute("aria-hidden", "true");
+  });
+  /* pictures in a row, from five on in two rows (.pictures in stagekit.css) */
+  $$(".slide .pictures", deck).forEach((box) => {
+    const n = $$(":scope > figure", box).length, rows = n > 4 ? 2 : 1;
+    box.style.setProperty("--rows", rows);
+    box.style.setProperty("--cols", Math.max(1, Math.ceil(n / rows)));
+  });
   $$(".slide.number", deck).forEach((s) => wrap(s, ":scope > .number-value, :scope > .number-text"));
   $$(".slide.quote", deck).forEach((s) => {
     wrap(s, ":scope > blockquote, :scope > .quote-by");

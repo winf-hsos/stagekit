@@ -46,14 +46,14 @@ print(counts.most_common(2))</div>
 
   <section class="slide">
     <h2>A lossless round trip</h2>
-    <div class="figure" id="fig-trip"></div>
+    <div class="figure" id="fig-trip" data-alt="A file is compressed and unpacked again, and the result is compared with the original."></div>
     <div class="code figcode">data == decompress(compress(data))</div>
     <aside class="notes">A drawing with verdicts, and the code behind it.</aside>
   </section>
 
   <section class="slide">
     <h2>Compression ratio by file type</h2>
-    <div class="figure" id="fig-ratio"></div>
+    <div class="figure" id="fig-ratio" data-alt="Bars with the compression ratio of each file type, sorted, the most telling ones highlighted."></div>
     <aside class="notes">d.chart with one build step: sorted, then highlighted.</aside>
   </section>
 
@@ -79,8 +79,8 @@ print(counts.most_common(2))</div>
   <section class="slide compare">
     <h2>JPEG at quality 4: where the bytes went</h2>
     <div class="compare-view" data-stops="50 22">
-      <img src="../animations/img/motherboard.jpg" data-label="original, 2.1 MB">
-      <img src="../layouts/img/motherboard-q4.jpg" data-label="quality 4, 0.25 MB">
+      <img src="../animations/img/motherboard.jpg" alt="A mainboard seen from above, original, 2.1 MB" data-label="original, 2.1 MB">
+      <img src="../layouts/img/motherboard-q4.jpg" alt="A mainboard seen from above, quality 4, 0.25 MB" data-label="quality 4, 0.25 MB">
     </div>
     <div class="footnote">Image: AI-generated (gpt-image-2.5-flare), compressed with Pillow</div>
     <aside class="notes">Before and after.</aside>
@@ -109,7 +109,7 @@ print(counts.most_common(2))</div>
   </section>
 
   <section class="slide fullbleed">
-    <img class="photo" src="../animations/img/motherboard.jpg">
+    <img class="photo" src="../animations/img/motherboard.jpg" alt="A mainboard seen from above">
     <div class="photo-text">Where on this board does the data wait?</div>
     <div class="footnote right">Image: AI-generated (gpt-image-2.5-flare)</div>
     <aside class="notes">A photo over the whole slide: no logo, the band stays dark.</aside>
