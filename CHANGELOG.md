@@ -13,6 +13,8 @@ alles, was ein Deck anfassen muss.
 
 ## Unveröffentlicht
 
+## 0.22.0 (2026-12-24)
+
 - **Zeichnungen haben eine Beschreibung für Screenreader** (Nicolas, 23.12.2026). `data-alt="…"` an der `.figure` sagt in einem Satz, was die Zeichnung zeigt; stagekit gibt sie als beschriftete Grafik aus, statt die Einzelbeschriftungen lose vorlesen zu lassen. `data-alt=""` kennzeichnet reine Zierde. `review.py` nennt die Folien mit Zeichnungen, Bildern und iframes ohne Beschreibung. **Bestehende Decks:** An Aussehen und Verhalten ändert sich nichts; die Beschreibungen nach und nach ergänzen, am besten, wenn ein Deck ohnehin bearbeitet wird, und zuerst bei öffentlich erreichbaren Decks.
 
 - **Layouts für Bilder, Begriffe und Tabellen** (Nicolas, 23.12.2026). 50 von 58 ausgewerteten Decks bringen eigenes CSS für wiederkehrende Formen mit. Die häufigsten gibt es jetzt fertig: `slide photo-side` (Foto auf 64 % Höhe, der Text bekommt genau den Platz daneben), `pictures` (zwei bis acht gleich große Bilder mit Bildunterschrift), `captions` (Zeile unter der Zeichnung, die je Schritt wechselt), `dl.terms` (Begriff und Erklärung), `side-by-side` (Blöcke, je so breit wie ihr Inhalt, mit `spread` über die ganze Breite verteilt) und `table.rows` (Tabelle aus Wörtern). `table.tt` kennt dazu `.wide` und Zellen mit `.left`, `.right` und `.prose`. Beispiele im Teil „pictures and tables“ von `examples/layouts/`, Markup in `docs/api.md`. **Bestehende Decks:** nichts zu tun; eigenes CSS für diese Formen kann beim nächsten Umbau weg.
